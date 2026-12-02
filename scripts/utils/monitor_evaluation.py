@@ -99,7 +99,8 @@ def get_progress_from_log(log_file):
 
 def get_latest_log_files():
     """动态获取最近活跃的日志文件列表"""
-    logs_root = Path("/root/autodl-tmp/leap-code/logs")
+    default_logs_root = Path(__file__).resolve().parents[2] / "logs"
+    logs_root = Path(os.environ.get("LEAP_LOGS_DIR", str(default_logs_root)))
     if not logs_root.exists():
         return []
     

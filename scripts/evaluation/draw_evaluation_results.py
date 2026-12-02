@@ -2,7 +2,7 @@
 """
 评估结果分析和可视化脚本
 分析VLABench评估结果目录下的各个模型（1个Baseline + 多个checkpoint）在6个维度的评估结果
-维度：M&T、Semantic、Spatial、PhysicsLaw、Complex、CommenSense
+维度：M&T、Semantic、Spatial、PhysicsLaw、Complex、CommonSense
 """
 import json
 import os
@@ -24,17 +24,23 @@ from config import WorkspaceConfig
 matplotlib.rcParams['font.sans-serif'] = ['SimHei', 'DejaVu Sans']
 matplotlib.rcParams['axes.unicode_minus'] = False
 
-# 使用配置管理评估结果目录（优先使用配置，失败则回退到工作区下的 results）
+# 使用规范化目录作为默认结果根；若不存在则回退 legacy results
+workspace_root = Path(__file__).resolve().parents[2]
+normalized_eval_dir = workspace_root / "results" / "evals" / "vlabench"
+legacy_eval_dir = workspace_root / "results"
 try:
-    EVAL_DIR = str(WorkspaceConfig.RESULTS_ROOT)
+    _configured_root = Path(WorkspaceConfig.RESULTS_ROOT)
 except Exception:
-    EVAL_DIR = str(Path(__file__).resolve().parents[2] / "results")
+    _configured_root = legacy_eval_dir
 
-# 进一步健壮性：若配置路径不存在但工作区路径存在，则采用工作区路径
-workspace_eval_dir = str(Path(__file__).resolve().parents[2] / "results")
-if not os.path.isdir(EVAL_DIR) and os.path.isdir(workspace_eval_dir):
-    EVAL_DIR = workspace_eval_dir
-    print(f"[Info] RESULTS_ROOT not available; fallback to {EVAL_DIR}")
+if normalized_eval_dir.is_dir():
+    EVAL_DIR = str(normalized_eval_dir)
+elif Path(_configured_root).is_dir():
+    EVAL_DIR = str(_configured_root)
+elif legacy_eval_dir.is_dir():
+    EVAL_DIR = str(legacy_eval_dir)
+else:
+    EVAL_DIR = str(normalized_eval_dir)
 
 def _aggregate_from_final_score(final_score_path: str):
     """从 final_score.json 聚合平均指标。如果结构为 task -> index -> metrics。"""
@@ -75,100 +81,94 @@ def _aggregate_from_final_score(final_score_path: str):
         }
 
 def load_evaluation_results():
-    """加载 results 下各配置目录下的评估结果。
-    结构：results/<config_name>/<dimension>/<model_name>/final_score.json
-    """
+    """递归加载评估结果，兼容 normalized/legacy 两种目录布局。"""
     results = OrderedDict()
-    
-    # 预定义维度顺序（标准名称）
     standard_dimensions = ['M&T', 'Semantic', 'Spatial', 'PhysicsLaw', 'Complex', 'CommonSense']
-    # 映射关系，处理命名不一致
-    dim_mapping = {
-        'PhysicalLaw': 'PhysicsLaw',
-        'PhysicsLaw': 'PhysicsLaw',
-        'CommenSence': 'CommonSense',
-        'CommonSense': 'CommonSense'
-    }
-    
     for d in standard_dimensions:
         results[d] = OrderedDict()
-
-    summary_count = 0
-    final_score_count = 0
 
     if not os.path.exists(EVAL_DIR):
         print(f"[Error] EVAL_DIR not found: {EVAL_DIR}")
         return results, []
 
-    config_dirs = [d for d in os.listdir(EVAL_DIR) if os.path.isdir(os.path.join(EVAL_DIR, d)) and d != 'backup']
-    
-    for config in config_dirs:
-        config_path = os.path.join(EVAL_DIR, config)
-        
-        # 遍历该配置下的所有实际目录
-        for actual_dim in os.listdir(config_path):
-            actual_dim_path = os.path.join(config_path, actual_dim)
-            if not os.path.isdir(actual_dim_path):
-                continue
-            
-            # 映射到标准维度名称
-            target_dim = dim_mapping.get(actual_dim, actual_dim)
-            if target_dim not in standard_dimensions:
-                # 如果不在标准列表中，动态添加
-                if target_dim not in results:
-                    results[target_dim] = OrderedDict()
-                
-            # 遍历模型
-            model_dirs = [m for m in os.listdir(actual_dim_path) if os.path.isdir(os.path.join(actual_dim_path, m))]
-            for model in model_dirs:
-                # 过滤逻辑：仅保留 0-shot 相关的 2B 级别模型
-                name_lower = f"{config}_{model}".lower()
-                if '1shot' in name_lower or '4b' in name_lower:
-                    continue
-                
-                # 构造显示名称
-                display_name = f"{config}_{model}" if model.lower() == 'baseline' else model
-                if 'checkpoint' in model:
-                    display_name = f"{config}_{model}"
-                
-                model_path = os.path.join(actual_dim_path, model)
-                final_score_path = os.path.join(model_path, 'final_score.json')
-                summary_path = os.path.join(model_path, 'summary.json')
+    dim_alias = {
+        "m&t": "M&T",
+        "mandt": "M&T",
+        "mesh_texture": "M&T",
+        "commonsense": "CommonSense",
+        "commensence": "CommonSense",
+        "common_sense": "CommonSense",
+        "semantic": "Semantic",
+        "spatial": "Spatial",
+        "physicslaw": "PhysicsLaw",
+        "physicallaw": "PhysicsLaw",
+        "physics_law": "PhysicsLaw",
+        "complex": "Complex",
+    }
+    marker_words = {
+        "open_source", "closed_source", "leap", "zero_shot_full", "zero_shot_e3s5",
+        "zero_shot_e3s5_raw", "high", "small", "evals", "vlabench", "reports", "figures"
+    }
 
-                data_loaded = False
-                if os.path.isfile(summary_path):
-                    try:
-                        with open(summary_path, 'r') as f:
-                            data = json.load(f)
-                        avg_scores = data.get('average_scores') or data.get('scores') or {}
-                        results[target_dim][display_name] = avg_scores
-                        summary_count += 1
-                        data_loaded = True
-                    except Exception:
-                        pass
+    root = Path(EVAL_DIR)
+    final_score_count = 0
 
-                if not data_loaded and os.path.isfile(final_score_path):
-                    agg_scores = _aggregate_from_final_score(final_score_path)
-                    results[target_dim][display_name] = agg_scores
-                    final_score_count += 1
-                    data_loaded = True
-                
-                if data_loaded:
-                    print(f"✓ Loaded: {config}/{actual_dim}/{model} -> {target_dim}")
+    for score_path in root.rglob("final_score.json"):
+        rel_parts = list(score_path.relative_to(root).parts)
+        rel_lower = [p.lower() for p in rel_parts]
 
-    # 过滤掉没有数据的维度，并按标准顺序排序
+        # 1) 识别维度（就近匹配）
+        dim_idx = None
+        target_dim = None
+        for i in range(len(rel_lower) - 1, -1, -1):
+            if rel_lower[i] in dim_alias:
+                dim_idx = i
+                target_dim = dim_alias[rel_lower[i]]
+                break
+        if dim_idx is None or target_dim is None:
+            continue
+
+        # 2) 识别模型名（优先兼容 normalized）
+        display_name = None
+        if "open_source" in rel_lower:
+            i = rel_lower.index("open_source")
+            if i + 2 < len(rel_parts):
+                display_name = rel_parts[i + 2]
+        elif "closed_source" in rel_lower:
+            i = rel_lower.index("closed_source")
+            if i + 2 < len(rel_parts):
+                model = rel_parts[i + 2]
+                profile = rel_parts[i + 3] if i + 3 < len(rel_parts) else ""
+                display_name = f"{model}_{profile}" if profile in ("high", "small") else model
+        elif "leap" in rel_lower:
+            # e.g., leap/<exp>/<Dim>/<checkpoint>/final_score.json
+            exp = rel_parts[1] if len(rel_parts) > 1 else "leap"
+            parent = score_path.parent.name
+            display_name = f"{exp}_{parent}"
+        else:
+            # legacy: <config>/<dim>/<model>/final_score.json
+            model_guess = score_path.parent.name
+            config_guess = rel_parts[0] if rel_parts else "legacy"
+            if model_guess.lower() in marker_words and dim_idx + 1 < len(rel_parts):
+                model_guess = rel_parts[dim_idx + 1]
+            display_name = f"{config_guess}_{model_guess}"
+
+        if not display_name:
+            display_name = score_path.parent.name
+
+        # 3) 聚合
+        agg_scores = _aggregate_from_final_score(str(score_path))
+        results[target_dim][display_name] = agg_scores
+        final_score_count += 1
+        print(f"✓ Loaded: {score_path} -> {target_dim}/{display_name}")
+
     final_results = OrderedDict()
     for d in standard_dimensions:
-        if d in results and results[d]:
-            final_results[d] = results[d]
-    
-    # 添加不在标准列表中的其他维度
-    for d in results:
-        if d not in standard_dimensions and results[d]:
+        if results[d]:
             final_results[d] = results[d]
 
     dimensions = list(final_results.keys())
-    print(f"\nLoaded {summary_count} summary.json and aggregated {final_score_count} final_score.json files.")
+    print(f"\nAggregated {final_score_count} final_score.json files from: {EVAL_DIR}")
     return final_results, dimensions
 
 def print_summary_table(results, dimensions):
@@ -329,8 +329,8 @@ def plot_total_scores_by_dimension(results, dimensions):
         axes[i].set_visible(False)
     
     plt.tight_layout()
-    plt.savefig(os.path.join(EVAL_DIR, '1_total_scores_by_dimension.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: 1_total_scores_by_dimension.png")
+    plt.savefig(os.path.join(EVAL_DIR, 'total_scores_by_dimension.png'), dpi=300, bbox_inches='tight')
+    print("✓ Saved: total_scores_by_dimension.png")
     plt.close()
 
 def plot_metric_trends_by_dimension(results, dimensions):
@@ -382,8 +382,8 @@ def plot_metric_trends_by_dimension(results, dimensions):
         axes[i].set_visible(False)
     
     plt.tight_layout()
-    plt.savefig(os.path.join(EVAL_DIR, '2_metric_trends_by_dimension.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: 2_metric_trends_by_dimension.png")
+    plt.savefig(os.path.join(EVAL_DIR, 'metric_trends_by_dimension.png'), dpi=300, bbox_inches='tight')
+    print("✓ Saved: metric_trends_by_dimension.png")
     plt.close()
 
 def plot_stacked_bar_by_dimension(results, dimensions):
@@ -449,8 +449,8 @@ def plot_stacked_bar_by_dimension(results, dimensions):
         axes[i].set_visible(False)
     
     plt.tight_layout()
-    plt.savefig(os.path.join(EVAL_DIR, '3_stacked_metrics_by_dimension.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: 3_stacked_metrics_by_dimension.png")
+    plt.savefig(os.path.join(EVAL_DIR, 'stacked_metrics_by_dimension.png'), dpi=300, bbox_inches='tight')
+    print("✓ Saved: stacked_metrics_by_dimension.png")
     plt.close()
 
 def plot_improvement_by_dimension(results, dimensions):
@@ -518,8 +518,8 @@ def plot_improvement_by_dimension(results, dimensions):
         axes[i].set_visible(False)
     
     plt.tight_layout()
-    plt.savefig(os.path.join(EVAL_DIR, '4_improvement_by_dimension.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: 4_improvement_by_dimension.png")
+    plt.savefig(os.path.join(EVAL_DIR, 'improvement_by_dimension.png'), dpi=300, bbox_inches='tight')
+    print("✓ Saved: improvement_by_dimension.png")
     plt.close()
 
 def plot_dimension_comparison(results, dimensions):
@@ -576,8 +576,8 @@ def plot_dimension_comparison(results, dimensions):
     ax.set_ylim(0, ymax * 1.15)
 
     plt.tight_layout()
-    plt.savefig(os.path.join(EVAL_DIR, '5_dimension_comparison.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: 5_dimension_comparison.png")
+    plt.savefig(os.path.join(EVAL_DIR, 'dimension_comparison.png'), dpi=300, bbox_inches='tight')
+    print("✓ Saved: dimension_comparison.png")
     plt.close()
 
 def plot_model_radar_chart(results, dimensions):
@@ -660,8 +660,8 @@ def plot_model_radar_chart(results, dimensions):
         ax.grid(True)
         
         plt.tight_layout()
-        plt.savefig(os.path.join(EVAL_DIR, '6_model_radar_chart.png'), dpi=300, bbox_inches='tight')
-        print("✓ Saved: 6_model_radar_chart.png")
+        plt.savefig(os.path.join(EVAL_DIR, 'model_radar_chart.png'), dpi=300, bbox_inches='tight')
+        print("✓ Saved: model_radar_chart.png")
     except Exception as e:
         print(f"Error creating radar chart: {e}")
     finally:
@@ -786,8 +786,8 @@ def main():
         ax.set_ylim(0, ymax * 1.15)
         ax.grid(axis='y', alpha=0.3, linestyle='--')
         plt.tight_layout()
-        plt.savefig(os.path.join(EVAL_DIR, '0_overall_total_scores.png'), dpi=300, bbox_inches='tight')
-        print("✓ Saved: 0_overall_total_scores.png")
+        plt.savefig(os.path.join(EVAL_DIR, 'overall_total_scores.png'), dpi=300, bbox_inches='tight')
+        print("✓ Saved: overall_total_scores.png")
         plt.close()
         # 打印综合最佳模型
         best_model = models[int(np.argmax(values))] if values else '-'
@@ -798,13 +798,13 @@ def main():
     
     print("\n✓ All 6-dimension visualizations completed!")
     print(f"\nCharts saved to: {EVAL_DIR}")
-    print("  - 1_total_scores_by_dimension.png     (Total score by dimension)")
-    print("  - 2_metric_trends_by_dimension.png    (Metric trends by dimension)")
-    print("  - 3_stacked_metrics_by_dimension.png  (Stacked metrics by dimension)")
-    print("  - 4_improvement_by_dimension.png       (Improvement by dimension)")
-    print("  - 5_dimension_comparison.png          (Dimension comparison)")
-    print("  - 6_model_radar_chart.png             (Model performance radar)")
-    print("  - 0_overall_total_scores.png          (Overall score across dimensions)")
+    print("  - total_scores_by_dimension.png     (Total score by dimension)")
+    print("  - metric_trends_by_dimension.png    (Metric trends by dimension)")
+    print("  - stacked_metrics_by_dimension.png  (Stacked metrics by dimension)")
+    print("  - improvement_by_dimension.png       (Improvement by dimension)")
+    print("  - dimension_comparison.png          (Dimension comparison)")
+    print("  - model_radar_chart.png             (Model performance radar)")
+    print("  - overall_total_scores.png          (Overall score across dimensions)")
 
 if __name__ == '__main__':
     main()

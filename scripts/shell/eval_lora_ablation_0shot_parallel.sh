@@ -12,13 +12,18 @@ WORK_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$WORK_DIR"
 
 # ===================== 环境配置 =====================
-# 自动检测 python 路径
-if [ -f "/root/miniconda3/envs/qwen-ft-env/bin/python" ]; then
-    PYTHON_PATH="/root/miniconda3/envs/qwen-ft-env/bin/python"
-elif [ -f "/root/autodl-tmp/envs/qwen-ft-env/bin/python" ]; then
-    PYTHON_PATH="/root/autodl-tmp/envs/qwen-ft-env/bin/python"
+# 自动检测 Python 路径（支持外部传入 PYTHON_PATH）
+if [ -n "${PYTHON_PATH:-}" ] && [ -x "${PYTHON_PATH}" ]; then
+    : # Use caller-provided PYTHON_PATH
+elif [ -n "${CONDA_PREFIX:-}" ] && [ -x "${CONDA_PREFIX}/bin/python" ]; then
+    PYTHON_PATH="${CONDA_PREFIX}/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+    PYTHON_PATH="$(command -v python3)"
+elif command -v python >/dev/null 2>&1; then
+    PYTHON_PATH="$(command -v python)"
 else
-    PYTHON_PATH="python3"
+    echo "错误: 未找到可用的 Python 解释器，请设置 PYTHON_PATH 或激活环境。"
+    exit 1
 fi
 
 # ===================== 实验参数 =====================
@@ -32,7 +37,7 @@ DEVICE="cuda:0"
 # 默认顺序：standard 优先
 PRESETS=(${LORA_PRESETS:-"standard" "light" "full" "aggressive"})
 STEPS=(${LORA_STEPS:-2000 3000 4000 5000 6000 7000})
-DIMENSIONS=("M&T" "CommenSence" "Semantic" "Spatial" "PhysicsLaw" "Complex")
+DIMENSIONS=("M&T" "CommonSense" "Semantic" "Spatial" "PhysicsLaw" "Complex")
 
 # 评估参数 (与 0-shot parallel 保持一致)
 NUM_EPISODES=5

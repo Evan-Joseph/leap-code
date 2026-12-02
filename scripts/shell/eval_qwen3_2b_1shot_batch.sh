@@ -8,7 +8,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$WORK_DIR"
 
-PYTHON_PATH="/root/miniconda3/envs/qwen-ft-env/bin/python3"
+if [ -n "${PYTHON_PATH:-}" ] && [ -x "${PYTHON_PATH}" ]; then
+    : # Use caller-provided PYTHON_PATH
+elif [ -n "${CONDA_PREFIX:-}" ] && [ -x "${CONDA_PREFIX}/bin/python" ]; then
+    PYTHON_PATH="${CONDA_PREFIX}/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+    PYTHON_PATH="$(command -v python3)"
+elif command -v python >/dev/null 2>&1; then
+    PYTHON_PATH="$(command -v python)"
+else
+    echo "错误: 未找到可用的 Python 解释器，请设置 PYTHON_PATH 或激活环境。"
+    exit 1
+fi
 
 # 设置参数（支持外部覆写）
 : "${BASELINE_MODEL:="$WORK_DIR/models/Qwen3-VL-2B-Instruct"}"
@@ -16,7 +27,7 @@ PYTHON_PATH="/root/miniconda3/envs/qwen-ft-env/bin/python3"
 : "${DATA_PATH:="$WORK_DIR/dataset/vlm_evaluation_v1.0"}"
 : "${CONFIG_NAME:="qwen3_2b_1shot"}"
 : "${LOG_DIR:="$WORK_DIR/logs/$CONFIG_NAME"}"
-: "${RESULT_DIR:="$WORK_DIR/results/$CONFIG_NAME"}"
+: "${RESULT_DIR:="$WORK_DIR/results/evals/vlabench/leap/checkpoint_sweep_qwen3_2b_1shot"}"
 : "${DEVICE:="cuda:0"}"
 : "${MAX_CHECKPOINTS:=35}" # 200-7000 步，每 200 步一个，共 35 个
 : "${MAX_TASKS:=10}"
@@ -38,7 +49,7 @@ echo "开始执行 VLM 模型 1-shot 评估 (Checkpoints 200-7000)..."
 echo "结果将保存至: $RESULT_DIR"
 
 # 定义所有维度
-DIMENSIONS=("M&T" "CommenSence" "Semantic" "Spatial" "PhysicsLaw" "Complex")
+DIMENSIONS=("M&T" "CommonSense" "Semantic" "Spatial" "PhysicsLaw" "Complex")
 LOG_NAMES=("mt" "commonsense" "semantic" "spatial" "physics" "complex")
 
 COMMANDS=()

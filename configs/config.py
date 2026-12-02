@@ -43,7 +43,7 @@ class WorkspaceConfig:
         os.environ['VLABENCH_ROOT'] = str(WorkspaceConfig.VLABENCH_ROOT)
     
     # 评估维度配置
-    EVALUATION_DIMENSIONS = ["M&T", "CommenSence", "Semantic", "Spatial", "PhysicsLaw", "Complex"]
+    EVALUATION_DIMENSIONS = ["M&T", "CommonSense", "Semantic", "Spatial", "PhysicsLaw", "Complex"]
     
     # 默认评估参数
     DEFAULT_EVAL_CONFIG = {
@@ -129,8 +129,8 @@ class EvaluationConfig:
     # 评分指标权重
     METRIC_WEIGHTS = {
         "skill_match_score": 0.4,
-        "entity_match_score": 0.2, 
-        "skill_with_entity_match_score": 0.3,
+        "entity_match_score": 0.4,
+        "skill_with_entity_match_score": 0.1,
         "exact_match_score": 0.1
     }
     

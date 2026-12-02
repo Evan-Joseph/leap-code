@@ -36,11 +36,16 @@ def main():
         print(f"Error: Data path {data_path} does not exist.")
         return
 
-    # 预期的维度列表
-    expected_dims = ["M&T", "CommenSence", "Complex", "PhysicsLaw", "Semantic", "Spatial"]
+    # 预期的维度列表（使用统一命名）
+    expected_dims = ["M&T", "CommonSense", "Complex", "PhysicsLaw", "Semantic", "Spatial"]
+    alias_map = {"CommenSence": "CommonSense", "PhysicalLaw": "PhysicsLaw"}
     
     found_dims = [d for d in os.listdir(data_path) if os.path.isdir(os.path.join(data_path, d)) and not d.startswith('.')]
+    normalized_found_dims = sorted({alias_map.get(dim, dim) for dim in found_dims})
     print(f"Found dimensions: {found_dims}")
+    missing_dims = sorted(set(expected_dims) - set(normalized_found_dims))
+    if missing_dims:
+        print(f"⚠️ Missing expected dimensions: {missing_dims}")
     
     for dim in found_dims:
         dim_path = os.path.join(data_path, dim)

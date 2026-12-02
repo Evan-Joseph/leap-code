@@ -33,6 +33,7 @@ TRAIN_FILE="$(cd "$(dirname "${TRAIN_FILE}")" 2>/dev/null && echo "$(pwd)/$(base
 IMAGE_ROOT="$(cd "${IMAGE_ROOT}" 2>/dev/null && pwd || echo "${IMAGE_ROOT}")"
 OUTPUT_DIR="$(mkdir -p "${OUTPUT_DIR}" && cd "${OUTPUT_DIR}" && pwd)"
 EPOCHS=2                                          # 训练轮数 (151k数据集建议1轮)
+MAX_STEPS=""                                     # 可选：固定步数训练，设置后覆盖 epoch
 BATCH_SIZE=6                                      # 每卡批大小（vGPU 32GB 可提升到6-8）
 GRAD_ACC=6                                        # 梯度累积，等效全局批 = 36
 LR=1.5e-5                                         # 初始学习率 (大数据集适当降低)
@@ -48,6 +49,83 @@ FP16_FLAG=""                                     # 若需改为 FP16 可设置�
 GRAD_CP_FLAG="--gradient_checkpointing"          # 开启梯度检查点节省显存
 DEEPSPEED_CONFIG=""                              # 可选: 指向 DeepSpeed zero 配置文件，例如 scripts/zero3.json
 
+usage() {
+  cat <<'EOF'
+Usage: run-training.sh [options]
+
+Options:
+  --model-dir PATH        Override model directory
+  --train-file PATH       Override train JSONL file
+  --image-root PATH       Override image root
+  --output-dir PATH       Override output directory
+  --epochs N              Number of epochs (default: 2)
+  --max-steps N           Fixed max training steps (overrides epochs when set)
+  --batch-size N          Per-device train batch size
+  --grad-acc N            Gradient accumulation steps
+  --lr FLOAT              Learning rate
+  --warmup-steps N        Warmup steps
+  --weight-decay FLOAT    Weight decay
+  --logging-steps N       Logging frequency
+  --save-steps N          Checkpoint save frequency
+  --save-total-limit N    Number of checkpoints to keep
+  --seed N                Random seed
+  --attn-impl NAME        Attention implementation: sdpa|flash_attention_2|eager
+  --bf16                  Enable BF16
+  --fp16                  Enable FP16 (and disable BF16)
+  --no-grad-checkpoint    Disable gradient checkpointing
+  -h, --help              Show this help
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --model-dir)
+      MODEL_DIR="$2"; shift 2 ;;
+    --train-file)
+      TRAIN_FILE="$2"; shift 2 ;;
+    --image-root)
+      IMAGE_ROOT="$2"; shift 2 ;;
+    --output-dir)
+      OUTPUT_DIR="$2"; shift 2 ;;
+    --epochs)
+      EPOCHS="$2"; shift 2 ;;
+    --max-steps)
+      MAX_STEPS="$2"; shift 2 ;;
+    --batch-size)
+      BATCH_SIZE="$2"; shift 2 ;;
+    --grad-acc)
+      GRAD_ACC="$2"; shift 2 ;;
+    --lr)
+      LR="$2"; shift 2 ;;
+    --warmup-steps)
+      WARMUP_STEPS="$2"; shift 2 ;;
+    --weight-decay)
+      WEIGHT_DECAY="$2"; shift 2 ;;
+    --logging-steps)
+      LOGGING_STEPS="$2"; shift 2 ;;
+    --save-steps)
+      SAVE_STEPS="$2"; shift 2 ;;
+    --save-total-limit)
+      SAVE_TOTAL_LIMIT="$2"; shift 2 ;;
+    --seed)
+      SEED="$2"; shift 2 ;;
+    --attn-impl)
+      ATTN_IMPL="$2"; shift 2 ;;
+    --bf16)
+      BF16_FLAG="--bf16"; FP16_FLAG=""; shift ;;
+    --fp16)
+      FP16_FLAG="--fp16"; BF16_FLAG=""; shift ;;
+    --no-grad-checkpoint)
+      GRAD_CP_FLAG=""; shift ;;
+    -h|--help)
+      usage; exit 0 ;;
+    *)
+      echo "未知参数: $1" >&2
+      usage
+      exit 1 ;;
+  esac
+done
+
 # 若需要 DeepSpeed：取消下一行注释并设置配置文件路径
 # DEEPSPEED_CONFIG="--deepspeed qwen3-official/qwen-vl-finetune/scripts/zero3.json"
 
@@ -59,6 +137,27 @@ if [ ! -d "${MODEL_DIR}" ]; then
 fi
 
 mkdir -p "${OUTPUT_DIR}" || true
+
+MAX_STEPS_ARG=()
+if [ -n "${MAX_STEPS}" ]; then
+  MAX_STEPS_ARG=(--max_steps "${MAX_STEPS}")
+fi
+
+echo "================================================"
+echo "Full-SFT 训练配置"
+echo "================================================"
+echo "模型目录: ${MODEL_DIR}"
+echo "训练文件: ${TRAIN_FILE}"
+echo "图像根目录: ${IMAGE_ROOT}"
+echo "输出目录: ${OUTPUT_DIR}"
+echo "训练轮数: ${EPOCHS}"
+echo "最大步数: ${MAX_STEPS:-<disabled>}"
+echo "批大小: ${BATCH_SIZE}"
+echo "梯度累积: ${GRAD_ACC}"
+echo "学习率: ${LR}"
+echo "预热步数: ${WARMUP_STEPS}"
+echo "权重衰减: ${WEIGHT_DECAY}"
+echo "================================================"
 
 # ---------------------- 启动训练 ----------------------
 python "${SCRIPT_DIR}/run-finetuning.py" \
@@ -79,6 +178,7 @@ python "${SCRIPT_DIR}/run-finetuning.py" \
   --seed "${SEED}" \
   --attn_implementation "${ATTN_IMPL}" \
   --image_tokens_max 768 \
+  "${MAX_STEPS_ARG[@]}" \
   ${BF16_FLAG} \
   ${FP16_FLAG} \
   ${GRAD_CP_FLAG} \

@@ -27,20 +27,40 @@ matplotlib.rcParams['font.sans-serif'] = ['SimHei', 'DejaVu Sans']
 matplotlib.rcParams['axes.unicode_minus'] = False
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
-EVAL_DIR = WORKSPACE_ROOT / "results" / "blind_10"
+DEFAULT_EVAL_DIR = WORKSPACE_ROOT / "results" / "blind_10"
 
 
-def find_latest_score_csv() -> Path:
+def find_latest_score_csv(eval_dir: Path | None = None) -> Path:
+    """
+    Find the latest blind10_score CSV.
+    Priority:
+    1) eval_dir/blind10_score_*.csv
+    2) recursively under results/**/blind_10/blind10_score_*.csv
+    """
+    eval_dir = eval_dir or DEFAULT_EVAL_DIR
     candidates = []
-    for p in EVAL_DIR.glob("blind10_score_*.csv"):
+    for p in eval_dir.glob("blind10_score_*.csv"):
         try:
             ts = p.stem.split("blind10_score_")[-1]
             time.strptime(ts, "%Y%m%d_%H%M%S")
             candidates.append((ts, p))
         except Exception:
             continue
+
     if not candidates:
-        raise FileNotFoundError(f"No blind10_score_*.csv found in {EVAL_DIR}")
+        results_root = WORKSPACE_ROOT / "results"
+        for p in results_root.glob("**/blind_10/blind10_score_*.csv"):
+            try:
+                ts = p.stem.split("blind10_score_")[-1]
+                time.strptime(ts, "%Y%m%d_%H%M%S")
+                candidates.append((ts, p))
+            except Exception:
+                continue
+
+    if not candidates:
+        raise FileNotFoundError(
+            f"No blind10_score_*.csv found in {eval_dir} or {WORKSPACE_ROOT / 'results'}/**/blind_10"
+        )
     candidates.sort(key=lambda x: x[0], reverse=True)
     return candidates[0][1]
 
@@ -169,15 +189,16 @@ def main():
         print(f"[ERROR] {e}")
         return 2
     print(f"Using score CSV: {csv_path}")
+    out_dir = csv_path.parent
     df = load_scores(csv_path)
     if df.empty:
         print("[WARN] No valid rows (all errors or empty). No charts generated.")
         return 0
     # 生成图表
-    plot_final_score(df, EVAL_DIR)
-    plot_dimensions(df, EVAL_DIR)
-    plot_improvement(df, EVAL_DIR)
-    print(f"\n✓ Charts saved to: {EVAL_DIR}\n")
+    plot_final_score(df, out_dir)
+    plot_dimensions(df, out_dir)
+    plot_improvement(df, out_dir)
+    print(f"\n✓ Charts saved to: {out_dir}\n")
     return 0
 
 

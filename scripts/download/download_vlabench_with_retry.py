@@ -170,7 +170,7 @@ def main():
     
     parser = argparse.ArgumentParser(description="智能下载VLABench数据集（自动处理速率限制）")
     parser.add_argument("--dimensions", nargs='+', 
-                        default=["M&T", "CommenSence", "Complex", "PhysicsLaw", "Semantic", "Spatial"], 
+                        default=["M&T", "CommonSense", "Complex", "PhysicsLaw", "Semantic", "Spatial"], 
                         help="要下载的评估维度")
     parser.add_argument("--local-dir", default=None,
                         help="本地保存目录 (默认: 仓库根下 dataset/vlm_evaluation_v1.0)")
@@ -198,6 +198,9 @@ def main():
     else:
         args.local_dir = _abs(args.local_dir)
     
+    alias_map = {"CommenSence": "CommonSense", "PhysicalLaw": "PhysicsLaw"}
+    args.dimensions = [alias_map.get(dim, dim) for dim in args.dimensions]
+
     # 构建include模式
     include_patterns = [f"{dim}/**" for dim in args.dimensions]
     

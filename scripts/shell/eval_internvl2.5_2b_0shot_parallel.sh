@@ -8,13 +8,24 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$WORK_DIR"
 
-PYTHON_PATH="/root/miniconda3/envs/qwen-ft-env/bin/python3"
+if [ -n "${PYTHON_PATH:-}" ] && [ -x "${PYTHON_PATH}" ]; then
+    : # Use caller-provided PYTHON_PATH
+elif [ -n "${CONDA_PREFIX:-}" ] && [ -x "${CONDA_PREFIX}/bin/python" ]; then
+    PYTHON_PATH="${CONDA_PREFIX}/bin/python"
+elif command -v python3 >/dev/null 2>&1; then
+    PYTHON_PATH="$(command -v python3)"
+elif command -v python >/dev/null 2>&1; then
+    PYTHON_PATH="$(command -v python)"
+else
+    echo "错误: 未找到可用的 Python 解释器，请设置 PYTHON_PATH 或激活环境。"
+    exit 1
+fi
 MODEL_PATH="$WORK_DIR/models/InternVL2_5-2B"
 DATA_PATH="$WORK_DIR/dataset/vlm_evaluation_v1.0"
 # 规范化日志和结果目录
 CONFIG_NAME="internvl2.5_2b_0shot"
 LOG_DIR="$WORK_DIR/logs/$CONFIG_NAME"
-RESULT_DIR="$WORK_DIR/results/$CONFIG_NAME"
+RESULT_DIR="$WORK_DIR/results/evals/vlabench/open_source/zero_shot_full/internvl2_5_2b"
 
 # 创建日志目录
 mkdir -p "$LOG_DIR"
@@ -23,7 +34,7 @@ echo "开始 InternVL2.5-2B 并行评估..."
 echo "结果将保存至: $RESULT_DIR"
 
 # 定义所有维度
-DIMENSIONS=("M&T" "CommenSence" "Semantic" "Spatial" "PhysicsLaw" "Complex")
+DIMENSIONS=("M&T" "CommonSense" "Semantic" "Spatial" "PhysicsLaw" "Complex")
 LOG_NAMES=("mt" "commonsense" "semantic" "spatial" "physics" "complex")
 
 COMMANDS=()

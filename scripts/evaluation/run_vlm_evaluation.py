@@ -588,7 +588,8 @@ def single_model_evaluate(args, model_name=None):
     
     # 如果是baseline维度，使用所有可用维度
     if args.dimension == "baseline":
-        all_dimensions = ["M&T", "CommenSence", "Semantic", "Spatial", "PhysicsLaw", "Complex"]
+        cs_dim = "CommonSense" if os.path.exists(os.path.join(args.data_path, "CommonSense")) else "CommenSence"
+        all_dimensions = ["M&T", cs_dim, "Semantic", "Spatial", "PhysicsLaw", "Complex"]
         print(f"{Fore.YELLOW}Baseline模式: 将评估所有维度{Style.RESET_ALL}")
         all_results = {}
         
@@ -835,10 +836,10 @@ def batch_evaluate(args):
 def main():
     parser = argparse.ArgumentParser(description="简化的VLM任务规划能力评估系统")
     parser.add_argument("--dimension", type=str, default="M&T", 
-                        choices=["M&T", "CommenSence", "Semantic", "Spatial", "PhysicsLaw", "Complex", "baseline"],
+                        choices=["M&T", "CommonSense", "CommenSence", "Semantic", "Spatial", "PhysicsLaw", "PhysicalLaw", "Complex", "baseline", "all"],
                         help="评估维度")
-    parser.add_argument("--model_path", type=str, default="./models/Qwen3-VL-2B-Instruct",
-                        help="模型路径")
+    parser.add_argument("--model_path", "--checkpoint", dest="model_path", type=str, default="./models/Qwen3-VL-2B-Instruct",
+                        help="模型或检查点路径")
     parser.add_argument("--num_episodes", type=int, default=5,
                         help="每个任务评估的样本数")
     parser.add_argument("--data_path", type=str, default="./dataset/vlm_evaluation_v1.0",
@@ -882,6 +883,18 @@ def main():
     args.data_path = _abs(args.data_path)
     args.baseline_model = _abs(args.baseline_model)
     args.checkpoints_dir = _abs(args.checkpoints_dir)
+
+    if args.dimension == "all":
+        args.dimension = "baseline"
+    elif args.dimension == "PhysicalLaw":
+        args.dimension = "PhysicsLaw"
+    elif args.dimension in ("CommonSense", "CommenSence"):
+        if os.path.exists(os.path.join(args.data_path, "CommonSense")):
+            args.dimension = "CommonSense"
+        elif os.path.exists(os.path.join(args.data_path, "CommenSence")):
+            args.dimension = "CommenSence"
+        else:
+            args.dimension = "CommonSense"
     
     # 导入torch (放在参数解析后面避免import问题)
     import torch

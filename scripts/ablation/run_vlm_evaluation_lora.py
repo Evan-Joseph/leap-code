@@ -367,9 +367,7 @@ class Qwen3VLLoRAAdapter(BaseVLM):
                 generated_ids = self.model.generate(
                     **inputs, 
                     max_new_tokens=512,
-                    do_sample=True,
-                    temperature=0.7,
-                    top_p=0.9,
+                    do_sample=False,
                     pad_token_id=self.processor.tokenizer.eos_token_id
                 )
                 input_len = inputs["input_ids"].shape[1]
@@ -407,7 +405,12 @@ class Qwen3VLLoRAAdapter(BaseVLM):
 def main():
     parser = argparse.ArgumentParser(description="LoRA 消融实验评估脚本")
     parser.add_argument("--dimension", type=str, required=True,
-                        choices=["M&T", "CommenSence", "Semantic", "Spatial", "PhysicsLaw", "Complex"],
+                        choices=[
+                            "M&T", "CommonSense", "CommenSence",
+                            "Semantic", "Spatial",
+                            "PhysicsLaw", "PhysicalLaw",
+                            "Complex"
+                        ],
                         help="评估维度")
     parser.add_argument("--base_model_path", type=str, required=True,
                         help="基座模型路径")
@@ -427,6 +430,8 @@ def main():
                         help="每个任务评估的样本数")
     
     args = parser.parse_args()
+    dim_alias = {"CommenSence": "CommonSense", "PhysicalLaw": "PhysicsLaw"}
+    args.dimension = dim_alias.get(args.dimension, args.dimension)
     
     # 转换为绝对路径
     def _abs(p: str) -> str:
