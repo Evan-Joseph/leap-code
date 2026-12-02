@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 cd "$WORK_DIR"
 
-# ===================== 环境配置 =====================
+# 环境配置
 # 自动检测 Python 路径（支持外部传入 PYTHON_PATH）
 if [ -n "${PYTHON_PATH:-}" ] && [ -x "${PYTHON_PATH}" ]; then
     : # Use caller-provided PYTHON_PATH
@@ -26,7 +26,7 @@ else
     exit 1
 fi
 
-# ===================== 实验参数 =====================
+# 实验参数
 BASELINE_MODEL="$WORK_DIR/models/Qwen3-VL-2B-Instruct"
 LORA_ROOT="$WORK_DIR/models/lora_models"
 DATA_PATH="$WORK_DIR/dataset/vlm_evaluation_v1.0"
@@ -62,7 +62,7 @@ echo "日志: $LOG_ROOT"
 echo "结果: $RESULT_ROOT"
 echo "=============================================="
 
-# ===================== 生成任务队列 =====================
+# 生成任务队列
 COMMANDS=()
 LOGS=()
 
@@ -71,7 +71,7 @@ for preset in "${PRESETS[@]}"; do
     
     # 检查 Preset 目录是否存在
     if [ ! -d "$LORA_DIR" ]; then
-        echo "⚠️  [跳过] Preset 不存在: $preset ($LORA_DIR)"
+        echo "[WARN] [跳过] Preset 不存在: $preset ($LORA_DIR)"
         continue
     fi
 
@@ -122,7 +122,7 @@ done
 
 TOTAL_TASKS=${#COMMANDS[@]}
 if [ "$TOTAL_TASKS" -eq 0 ]; then
-    echo "❌ 没有发现有效的 LoRA Checkpoint 任务。请检查路径。"
+    echo "[ERROR] 没有发现有效的 LoRA Checkpoint 任务。请检查路径。"
     exit 1
 fi
 
@@ -138,5 +138,5 @@ $PYTHON_PATH scripts/utils/task_runner.py \
 
 echo ""
 echo "=============================================="
-echo "✅ LoRA 消融评估完成!"
+echo "[OK] LoRA 消融评估完成!"
 echo "=============================================="

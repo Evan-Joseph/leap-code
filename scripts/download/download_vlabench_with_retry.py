@@ -77,10 +77,10 @@ class VLABenchDownloader:
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         prefix = {
             "INFO": "ℹ️",
-            "SUCCESS": "✅",
-            "ERROR": "❌",
-            "WARN": "⚠️",
-            "SLEEP": "😴"
+            "SUCCESS": "[OK]",
+            "ERROR": "[ERROR]",
+            "WARN": "[WARN]",
+            "SLEEP": "[SLEEP]"
         }.get(level, "ℹ️")
         
         print(f"[{timestamp}] {prefix} {message}", flush=True)
@@ -219,12 +219,12 @@ def main():
     
     if success:
         print("\n" + "=" * 60)
-        print("🎉 数据集下载成功！")
+        print("[OK] Dataset download completed.")
         print("=" * 60)
         sys.exit(0)
     else:
         print("\n" + "=" * 60)
-        print("😞 数据集下载失败，请检查错误信息")
+        print("[ERROR] Dataset download failed. Check the log above.")
         print("=" * 60)
         sys.exit(1)
 

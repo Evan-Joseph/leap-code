@@ -45,7 +45,7 @@ def main():
     print(f"Found dimensions: {found_dims}")
     missing_dims = sorted(set(expected_dims) - set(normalized_found_dims))
     if missing_dims:
-        print(f"⚠️ Missing expected dimensions: {missing_dims}")
+        print(f"[WARN] Missing expected dimensions: {missing_dims}")
     
     for dim in found_dims:
         dim_path = os.path.join(data_path, dim)
@@ -67,11 +67,11 @@ def main():
                     number_of_examples += 1
 
     if len(error_example_list) == 0:
-        print("✅ All examples are complete!")
+        print("[OK] All examples are complete!")
         print(f"Total number of valid examples: {number_of_examples}")
     else:
-        print(f"❌ Number of Normal examples: {number_of_examples}")
-        print(f"⚠️ Some examples are incomplete ({len(error_example_list)} tasks affected)!")
+        print(f"[ERROR] Number of Normal examples: {number_of_examples}")
+        print(f"[WARN] Some examples are incomplete ({len(error_example_list)} tasks affected)!")
         for task, examples in error_example_list.items():
             print(f"Task: {task} - {len(examples)} incomplete examples")
             # 只打印前几个例子避免输出过多

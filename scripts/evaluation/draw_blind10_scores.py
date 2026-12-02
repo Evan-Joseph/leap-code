@@ -113,7 +113,7 @@ def plot_final_score(df: pd.DataFrame, out_dir: Path):
     plt.tight_layout()
     plt.savefig(out_path, dpi=300, bbox_inches='tight')
     plt.close()
-    print(f"✓ Saved: {out_path}")
+    print(f"[OK] Saved: {out_path}")
 
 
 def plot_dimensions(df: pd.DataFrame, out_dir: Path):
@@ -145,7 +145,7 @@ def plot_dimensions(df: pd.DataFrame, out_dir: Path):
     plt.tight_layout()
     plt.savefig(out_path, dpi=300, bbox_inches='tight')
     plt.close()
-    print(f"✓ Saved: {out_path}")
+    print(f"[OK] Saved: {out_path}")
 
 
 def plot_improvement(df: pd.DataFrame, out_dir: Path):
@@ -179,7 +179,7 @@ def plot_improvement(df: pd.DataFrame, out_dir: Path):
     plt.tight_layout()
     plt.savefig(out_path, dpi=300, bbox_inches='tight')
     plt.close()
-    print(f"✓ Saved: {out_path}")
+    print(f"[OK] Saved: {out_path}")
 
 
 def main():
@@ -198,7 +198,7 @@ def main():
     plot_final_score(df, out_dir)
     plot_dimensions(df, out_dir)
     plot_improvement(df, out_dir)
-    print(f"\n✓ Charts saved to: {out_dir}\n")
+    print(f"\n[OK] Charts saved to: {out_dir}\n")
     return 0
 
 

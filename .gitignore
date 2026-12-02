@@ -1,102 +1,61 @@
-# ========================================
-# LEAP 项目 .gitignore
-# ========================================
-
-tmp_LEAP论文.md
-
-# ==================== 模型文件 ====================
-# 这些文件太大，不应上传到 GitHub
+# Model weights and checkpoints
 models/
 output/
 output_*/
-
-# ==================== 数据文件 ====================
-# 训练数据和评测数据集
-data/*
-!data/missing_task_ids.txt
-dataset/*
-*.h5
-*.hdf5
 *.safetensors
 *.bin
 *.pt
 *.pth
 *.ckpt
 
-# ==================== 评测结果 ====================
-# 评测输出（可选择性上传）
-results/
-eva_results/
-eva_results_*/
-logs/
-logs_*/
-
-# ==================== Python ====================
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-
-# ==================== 虚拟环境 ====================
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-.conda/
-
-# ==================== IDE ====================
-.idea/
-.vscode/
-*.swp
-*.swo
-*~
-.project
-.pydevproject
-.settings/
-
-# ==================== Jupyter ====================
-.ipynb_checkpoints/
-*.ipynb_checkpoints
-
-# ==================== macOS ====================
-.DS_Store
-.AppleDouble
-.LSOverride
-._*
-.Spotlight-V100
-.Trashes
-
-# ==================== 临时文件 ====================
-tmp/
-temp/
-*.tmp
-*.temp
-*.log
-*.bak
-
-# ==================== 其他大文件 ====================
+# Datasets and large binaries
+data/*
+!data/missing_task_ids.txt
+dataset/*
+*.h5
+*.hdf5
 *.zip
 *.tar
 *.tar.gz
 *.rar
 *.7z
 
+# Evaluation outputs and logs
+results/
+eva_results/
+eva_results_*/
+logs/
+logs_*/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+.conda/
+
+# Editors, notebooks, and OS files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.ipynb_checkpoints/
+.DS_Store
+._*
+tmp/
+temp/
+*.tmp
+*.log
+*.bak

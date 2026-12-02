@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# ================================================
 # 正式全量训练启动脚本  run-training.sh
-# ================================================
 # 核心策略说明：
 # 1) 不编译 flash-attn：避免在付费机器上耗费额外编译时间与潜在的CUDA编译不稳定。
 # 2) 使用 PyTorch 原生 Scaled Dot Product Attention (SDPA) (--attn_implementation=sdpa)：
@@ -14,7 +12,6 @@
 # 并已通过 pip 安装对齐的依赖版本（transformers Git 提交、torch 等）。
 #
 # 注意：在运行此脚本之前，请先运行 ./download_model.sh 脚本下载预训练模型
-# ================================================
 set -euo pipefail
 
 # 获取脚本所在目录（绝对路径）

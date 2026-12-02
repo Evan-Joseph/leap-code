@@ -259,7 +259,7 @@ class Qwen3VLLoRAAdapter(BaseVLM):
         from transformers import AutoModelForImageTextToText, AutoProcessor
         from peft import PeftModel
         
-        print(f"{Fore.GREEN}✓ 加载基座模型...{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[OK] 加载基座模型...{Style.RESET_ALL}")
         
         # 加载基座模型
         base_model = AutoModelForImageTextToText.from_pretrained(
@@ -269,13 +269,13 @@ class Qwen3VLLoRAAdapter(BaseVLM):
             device_map="auto"
         )
         
-        print(f"{Fore.GREEN}✓ 加载 LoRA 适配器...{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[OK] 加载 LoRA 适配器...{Style.RESET_ALL}")
         
         # 加载 LoRA 适配器
         self.model = PeftModel.from_pretrained(base_model, self.lora_adapter_path)
         
         # 合并权重以大幅加速推理
-        print(f"{Fore.GREEN}✓ 正在合并 LoRA 权重以加速推理...{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[OK] 正在合并 LoRA 权重以加速推理...{Style.RESET_ALL}")
         self.model = self.model.merge_and_unload()
         
         # 加载处理器
@@ -290,7 +290,7 @@ class Qwen3VLLoRAAdapter(BaseVLM):
                     data = json.load(f)
                     baseline_template = data.get("chat_template")
                     if baseline_template:
-                        print(f"{Fore.GREEN}✓ 已成功从基座模型加载模板{Style.RESET_ALL}")
+                        print(f"{Fore.GREEN}[OK] 已成功从基座模型加载模板{Style.RESET_ALL}")
             except:
                 pass
 
@@ -318,7 +318,7 @@ class Qwen3VLLoRAAdapter(BaseVLM):
                 if hasattr(self.processor, 'tokenizer'):
                     self.processor.tokenizer.chat_template = default_template
         
-        print(f"{Fore.GREEN}✓ LoRA 模型加载完成{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[OK] LoRA 模型加载完成{Style.RESET_ALL}")
     
     def print_memory_usage(self, prefix: str = ""):
         """打印当前显存使用情况"""

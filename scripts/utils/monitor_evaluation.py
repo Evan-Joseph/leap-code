@@ -160,7 +160,7 @@ def main():
                         bar = "━" * filled + "┄" * (bar_len - filled)
                         display_status = f"{status} {bar}" # 去掉中括号，更紧凑
                     elif status == "已完成":
-                        display_status = "[bold green]✅[/bold green]" # 简短图标
+                        display_status = "[bold green]OK[/bold green]"
                     else:
                         display_status = status
 

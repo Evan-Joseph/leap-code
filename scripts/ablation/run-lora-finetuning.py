@@ -71,9 +71,7 @@ class SaveLoraCallback(TrainerCallback):
             rich_print(f"[dim]Processor config saved to {checkpoint_dir}[/dim]")
 
 
-# =============================
 # 数据集实现（与全量微调一致）
-# =============================
 class QwenVLCompletionDataset(Dataset):
     """针对当前 JSONL 数据集格式的自定义 Dataset。
 
@@ -247,9 +245,7 @@ class QwenVLCompletionDataset(Dataset):
         return item
 
 
-# =============================
 # Collator（与全量微调一致）
-# =============================
 class DataCollatorForQwenVL:
     """按批次对齐 input_ids/labels；同时合并视觉张量。"""
     def __init__(self, tokenizer, pad_to_multiple_of: Optional[int] = None):
@@ -299,17 +295,13 @@ class DataCollatorForQwenVL:
         return batch_out
 
 
-# =============================
 # 评估指标（占位）
-# =============================
 
 def compute_metrics(eval_pred):
     return {}
 
 
-# =============================
 # 自定义日志回调
-# =============================
 
 class RichLoggingCallback(TrainerCallback):
     """使用 Rich 美化训练日志输出的回调类"""
@@ -370,9 +362,7 @@ class RichLoggingCallback(TrainerCallback):
         rich_print(panel)
 
 
-# =============================
 # LoRA 配置预设
-# =============================
 
 LORA_PRESETS = {
     # 标准配置：适用于大多数场景
@@ -447,9 +437,7 @@ def print_trainable_parameters(model):
     return trainable_params, all_param, trainable_percent
 
 
-# =============================
 # 主函数
-# =============================
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Qwen-VL LoRA 参数高效微调脚本（消融实验）')

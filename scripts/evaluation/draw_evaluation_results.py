@@ -160,7 +160,7 @@ def load_evaluation_results():
         agg_scores = _aggregate_from_final_score(str(score_path))
         results[target_dim][display_name] = agg_scores
         final_score_count += 1
-        print(f"✓ Loaded: {score_path} -> {target_dim}/{display_name}")
+        print(f"[OK] Loaded: {score_path} -> {target_dim}/{display_name}")
 
     final_results = OrderedDict()
     for d in standard_dimensions:
@@ -330,7 +330,7 @@ def plot_total_scores_by_dimension(results, dimensions):
     
     plt.tight_layout()
     plt.savefig(os.path.join(EVAL_DIR, 'total_scores_by_dimension.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: total_scores_by_dimension.png")
+    print("[OK] Saved: total_scores_by_dimension.png")
     plt.close()
 
 def plot_metric_trends_by_dimension(results, dimensions):
@@ -383,7 +383,7 @@ def plot_metric_trends_by_dimension(results, dimensions):
     
     plt.tight_layout()
     plt.savefig(os.path.join(EVAL_DIR, 'metric_trends_by_dimension.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: metric_trends_by_dimension.png")
+    print("[OK] Saved: metric_trends_by_dimension.png")
     plt.close()
 
 def plot_stacked_bar_by_dimension(results, dimensions):
@@ -450,7 +450,7 @@ def plot_stacked_bar_by_dimension(results, dimensions):
     
     plt.tight_layout()
     plt.savefig(os.path.join(EVAL_DIR, 'stacked_metrics_by_dimension.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: stacked_metrics_by_dimension.png")
+    print("[OK] Saved: stacked_metrics_by_dimension.png")
     plt.close()
 
 def plot_improvement_by_dimension(results, dimensions):
@@ -519,7 +519,7 @@ def plot_improvement_by_dimension(results, dimensions):
     
     plt.tight_layout()
     plt.savefig(os.path.join(EVAL_DIR, 'improvement_by_dimension.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: improvement_by_dimension.png")
+    print("[OK] Saved: improvement_by_dimension.png")
     plt.close()
 
 def plot_dimension_comparison(results, dimensions):
@@ -577,7 +577,7 @@ def plot_dimension_comparison(results, dimensions):
 
     plt.tight_layout()
     plt.savefig(os.path.join(EVAL_DIR, 'dimension_comparison.png'), dpi=300, bbox_inches='tight')
-    print("✓ Saved: dimension_comparison.png")
+    print("[OK] Saved: dimension_comparison.png")
     plt.close()
 
 def plot_model_radar_chart(results, dimensions):
@@ -661,7 +661,7 @@ def plot_model_radar_chart(results, dimensions):
         
         plt.tight_layout()
         plt.savefig(os.path.join(EVAL_DIR, 'model_radar_chart.png'), dpi=300, bbox_inches='tight')
-        print("✓ Saved: model_radar_chart.png")
+        print("[OK] Saved: model_radar_chart.png")
     except Exception as e:
         print(f"Error creating radar chart: {e}")
     finally:
@@ -787,7 +787,7 @@ def main():
         ax.grid(axis='y', alpha=0.3, linestyle='--')
         plt.tight_layout()
         plt.savefig(os.path.join(EVAL_DIR, 'overall_total_scores.png'), dpi=300, bbox_inches='tight')
-        print("✓ Saved: overall_total_scores.png")
+        print("[OK] Saved: overall_total_scores.png")
         plt.close()
         # 打印综合最佳模型
         best_model = models[int(np.argmax(values))] if values else '-'
@@ -796,7 +796,7 @@ def main():
     except Exception as e:
         print(f"[Warn] Failed to compute/plot overall scores: {e}")
     
-    print("\n✓ All 6-dimension visualizations completed!")
+    print("\n[OK] All 6-dimension visualizations completed!")
     print(f"\nCharts saved to: {EVAL_DIR}")
     print("  - total_scores_by_dimension.png     (Total score by dimension)")
     print("  - metric_trends_by_dimension.png    (Metric trends by dimension)")

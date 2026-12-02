@@ -153,6 +153,6 @@ eval_config = EvaluationConfig()
 # 初始化目录结构
 if __name__ == "__main__":
     WorkspaceConfig.ensure_directories()
-    print("✓ 工作区目录结构初始化完成")
+    print("[OK] 工作区目录结构初始化完成")
     print(f"根目录: {WorkspaceConfig.ROOT_DIR}")
     print(f"配置文件: {__file__}")

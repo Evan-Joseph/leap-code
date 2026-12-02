@@ -55,10 +55,10 @@ class ImageValidator:
         
         jsonl_path = self.data_dir / jsonl_file
         if not jsonl_path.exists():
-            print(f"❌ 文件不存在: {jsonl_path}")
+            print(f"[ERROR] 文件不存在: {jsonl_path}")
             return existing_images, missing_images
         
-        print(f"📋 正在检查 {jsonl_file}...", end='', flush=True)
+        print(f"[INFO] 正在检查 {jsonl_file}...", end='', flush=True)
         
         # 预先加载所有图片文件以加快查找
         existing_files = set()
@@ -98,12 +98,12 @@ class ImageValidator:
                     
                     processed += 1
                     if processed % 10000 == 0:
-                        print(f"\r📋 正在检查 {jsonl_file}... ({processed:,} 行处理中)", end='', flush=True)
+                        print(f"\r[INFO] 正在检查 {jsonl_file}... ({processed:,} 行处理中)", end='', flush=True)
                         
                 except json.JSONDecodeError as e:
-                    print(f"\n⚠️  行 {line_num} 的JSON解析错误: {e}")
+                    print(f"\n[WARN] 行 {line_num} 的JSON解析错误: {e}")
         
-        print(f"\r✅ {jsonl_file} 检查完成", flush=True)
+        print(f"\r[OK] {jsonl_file} 检查完成", flush=True)
         return existing_images, missing_images
     
     def validate_task_completeness(self) -> Dict[str, List[str]]:
@@ -130,7 +130,7 @@ class ImageValidator:
         orphan_images = []
         
         if not self.images_dir.exists():
-            print(f"❌ 图片目录不存在: {self.images_dir}")
+            print(f"[ERROR] 图片目录不存在: {self.images_dir}")
             return orphan_images
         
         for image_file in self.images_dir.glob('*.png'):
@@ -148,24 +148,24 @@ class ImageValidator:
         dry_run=True 时只显示要删除的文件，不实际删除。
         """
         if not orphan_images:
-            print("✅ 没有要删除的图片文件")
+            print("[OK] 没有要删除的图片文件")
             return
         
         if dry_run:
-            print(f"\n🔍 DRY RUN 模式：以下 {len(orphan_images)} 个文件将被删除：")
+            print(f"\n[DRY-RUN] DRY RUN 模式：以下 {len(orphan_images)} 个文件将被删除：")
             for img_path in sorted(orphan_images):
                 print(f"  - {img_path}")
         else:
-            print(f"\n🗑️  删除 {len(orphan_images)} 个图片文件...")
+            print(f"\n[CLEAN] 删除 {len(orphan_images)} 个图片文件...")
             deleted_count = 0
             for img_path in orphan_images:
                 try:
                     os.remove(img_path)
-                    print(f"  ✓ 已删除: {img_path}")
+                    print(f"  [OK] 已删除: {img_path}")
                     deleted_count += 1
                 except Exception as e:
-                    print(f"  ✗ 删除失败: {img_path} - {e}")
-            print(f"✅ 完成：成功删除 {deleted_count}/{len(orphan_images)} 个文件")
+                    print(f"  [FAIL] 删除失败: {img_path} - {e}")
+            print(f"[OK] 完成：成功删除 {deleted_count}/{len(orphan_images)} 个文件")
     
     def generate_report(self) -> str:
         """
@@ -173,11 +173,11 @@ class ImageValidator:
         """
         report = []
         report.append("\n" + "="*60)
-        report.append("📊 图片完整性检查报告")
+        report.append("图片完整性检查报告")
         report.append("="*60)
         
         # 缺失图片统计
-        report.append(f"\n📉 缺失图片总数: {len(self.missing_images)}")
+        report.append(f"\n缺失图片总数: {len(self.missing_images)}")
         if self.missing_images:
             report.append("\n缺失的图片详情:")
             for item in self.missing_images[:10]:  # 只显示前10个
@@ -186,7 +186,7 @@ class ImageValidator:
                 report.append(f"  ... 还有 {len(self.missing_images) - 10} 个缺失图片")
         
         # 缺失task_id统计
-        report.append(f"\n⚠️  缺失的 task_id 数量: {len(self.missing_task_ids)}")
+        report.append(f"\n[WARN] 缺失的 task_id 数量: {len(self.missing_task_ids)}")
         if self.missing_task_ids:
             report.append(f"\n不完整的 task_id 清单:")
             for task_id in sorted(self.missing_task_ids):
@@ -223,7 +223,7 @@ class ImageValidator:
             
             f.write(f"\n总计: {len(self.missing_task_ids)} 个不完整的 task_id\n")
         
-        print(f"\n💾 缺失 task_id 列表已保存到: {output_path}")
+        print(f"\n[SAVED] 缺失 task_id 列表已保存到: {output_path}")
 
 
 def main():
@@ -241,7 +241,7 @@ def main():
     # 检查all_168042.jsonl文件
     all_existing, all_missing = validator.check_images_in_jsonl('all_168042.jsonl')
     
-    print(f"\n✅ all_168042.jsonl: {len(all_existing)} 张现存图片, {len(all_missing)} 张缺失图片")
+    print(f"\n[OK] all_168042.jsonl: {len(all_existing)} 张现存图片, {len(all_missing)} 张缺失图片")
     
     # 生成报告
     report = validator.generate_report()
@@ -259,11 +259,11 @@ def main():
             validator.delete_orphan_images(orphan_images, dry_run=dry_run)
             
             if dry_run:
-                print("\n💡 要实际删除这些文件，请运行: python check_and_clean_images.py --no-dry-run")
+                print("\n[HINT] 要实际删除这些文件，请运行: python check_and_clean_images.py --no-dry-run")
         else:
-            print("✅ 没有找到属于缺失task_id的图片文件")
+            print("[OK] 没有找到属于缺失task_id的图片文件")
     else:
-        print("\n✅ 所有 task_id 都是完整的，无需清理")
+        print("\n[OK] 所有 task_id 都是完整的，无需清理")
 
 
 if __name__ == '__main__':

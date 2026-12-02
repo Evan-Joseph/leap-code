@@ -247,7 +247,7 @@ class QwenVLAdapter(BaseVLM):
     
     def _load_model(self):
         from transformers import AutoModelForImageTextToText, AutoProcessor
-        print(f"{Fore.GREEN}✓ 使用BF16精度{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[OK] 使用BF16精度{Style.RESET_ALL}")
         
         self.model = AutoModelForImageTextToText.from_pretrained(
             self.model_path,
@@ -267,7 +267,7 @@ class QwenVLAdapter(BaseVLM):
                         data = json.load(f)
                         baseline_template = data.get("chat_template")
                         if baseline_template:
-                            print(f"{Fore.GREEN}✓ 已成功沿用 Baseline 模板{Style.RESET_ALL}")
+                            print(f"{Fore.GREEN}[OK] 已成功沿用 Baseline 模板{Style.RESET_ALL}")
                 except: pass
 
         if baseline_template:
@@ -517,7 +517,7 @@ def discover_models(baseline_path: str, checkpoints_dir: str, max_checkpoints: i
     if not skip_baseline and os.path.exists(baseline_path):
         model_paths.append(baseline_path)
         model_names.append("Baseline")
-        print(f"{Fore.GREEN}✓ 发现基线模型: {baseline_path}{Style.RESET_ALL}")
+        print(f"{Fore.GREEN}[OK] 发现基线模型: {baseline_path}{Style.RESET_ALL}")
     
     # 扫描checkpoint目录
     if os.path.exists(checkpoints_dir):
@@ -539,12 +539,12 @@ def discover_models(baseline_path: str, checkpoints_dir: str, max_checkpoints: i
         for step, ckpt_dir in checkpoints_to_include:
             model_paths.append(ckpt_dir)
             model_names.append(f"checkpoint-{step}")
-            print(f"{Fore.GREEN}✓ 发现checkpoint: {ckpt_dir}{Style.RESET_ALL}")
+            print(f"{Fore.GREEN}[OK] 发现checkpoint: {ckpt_dir}{Style.RESET_ALL}")
         
         if max_checkpoints is None:
-            print(f"{Fore.GREEN}✓ 包含所有 {len(checkpoint_info)} 个checkpoints{Style.RESET_ALL}")
+            print(f"{Fore.GREEN}[OK] 包含所有 {len(checkpoint_info)} 个checkpoints{Style.RESET_ALL}")
         else:
-            print(f"{Fore.GREEN}✓ 选择前 {min(max_checkpoints, len(checkpoint_info))} 个checkpoints{Style.RESET_ALL}")
+            print(f"{Fore.GREEN}[OK] 选择前 {min(max_checkpoints, len(checkpoint_info))} 个checkpoints{Style.RESET_ALL}")
     
     return model_paths, model_names
 
@@ -648,9 +648,9 @@ def single_model_evaluate(args, model_name=None):
             all_results[dim] = final_scores
             
             if final_scores:
-                print(f"{Fore.GREEN}✓ {dim} 维度评估完成{Style.RESET_ALL}")
+                print(f"{Fore.GREEN}[OK] {dim} 维度评估完成{Style.RESET_ALL}")
             else:
-                print(f"{Fore.RED}✗ {dim} 维度评估失败{Style.RESET_ALL}")
+                print(f"{Fore.RED}[FAIL] {dim} 维度评估失败{Style.RESET_ALL}")
             
             # 清理GPU缓存
             if torch.cuda.is_available():
@@ -803,9 +803,9 @@ def batch_evaluate(args):
                     "model_path": model_path,
                     "result": result
                 })
-                print(f"{Fore.GREEN}✓ {model_name} 评估完成{Style.RESET_ALL}")
+                print(f"{Fore.GREEN}[OK] {model_name} 评估完成{Style.RESET_ALL}")
             else:
-                print(f"{Fore.RED}✗ {model_name} 评估失败{Style.RESET_ALL}")
+                print(f"{Fore.RED}[FAIL] {model_name} 评估失败{Style.RESET_ALL}")
             
             # 强制清理GPU缓存
             if torch.cuda.is_available():
@@ -815,7 +815,7 @@ def batch_evaluate(args):
                 print(f"模型清理后显存使用: {final_memory:.1f}GB")
             
         except Exception as e:
-            print(f"{Fore.RED}✗ {model_name} 评估出错: {str(e)}{Style.RESET_ALL}")
+            print(f"{Fore.RED}[FAIL] {model_name} 评估出错: {str(e)}{Style.RESET_ALL}")
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
                 gc.collect()

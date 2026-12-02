@@ -52,7 +52,7 @@ def discover_models(baseline_path: str, checkpoints_dir: str, max_checkpoints: i
     if baseline_path and os.path.exists(baseline_path):
         model_paths.append(baseline_path)
         model_names.append("Baseline")
-        print(f"✓ 发现基线模型: {baseline_path}")
+        print(f"[OK] 发现基线模型: {baseline_path}")
     else:
         print("! 警告：未发现基线模型，跳过 Baseline")
 
@@ -71,7 +71,7 @@ def discover_models(baseline_path: str, checkpoints_dir: str, max_checkpoints: i
         for step, d in pairs:
             model_paths.append(d)
             model_names.append(f"checkpoint-{step}")
-        print(f"✓ 发现 {len(pairs)} 个 checkpoints 于 {checkpoints_dir}")
+        print(f"[OK] 发现 {len(pairs)} 个 checkpoints 于 {checkpoints_dir}")
     else:
         print("! 警告：未发现 checkpoints 目录，跳过")
 

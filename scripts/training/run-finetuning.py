@@ -67,9 +67,7 @@ class SaveProcessorCallback(TrainerCallback):
             self.processor.save_pretrained(checkpoint_dir)
             rich_print(f"[dim]Processor config saved to {checkpoint_dir}[/dim]")
 
-# =============================
 # 数据集实现
-# =============================
 class QwenVLCompletionDataset(Dataset):
     """针对当前 JSONL 数据集格式的自定义 Dataset。
 
@@ -278,9 +276,7 @@ class QwenVLCompletionDataset(Dataset):
         
         return item
 
-# =============================
 # Collator
-# =============================
 class DataCollatorForQwenVL:
     """按批次对齐 input_ids/labels；同时合并视觉张量。
 
@@ -338,18 +334,14 @@ class DataCollatorForQwenVL:
                     batch_out[k] = vs
         return batch_out
 
-# =============================
 # 评估指标（占位）
-# =============================
 
 def compute_metrics(eval_pred):
     # 这里默认返回空字典，仅使用 evaluation loss。
     # 后续可扩展：解析 assistant 预测文本并与 ground truth 比较，计算分类准确率。
     return {}
 
-# =============================
 # 自定义日志回调
-# =============================
 
 class RichLoggingCallback(TrainerCallback):
     """使用 Rich 美化训练日志输出的回调类，支持历史记录和横向表格"""
@@ -419,9 +411,7 @@ class RichLoggingCallback(TrainerCallback):
         panel = Panel(table, border_style="blue")
         rich_print(panel)
 
-# =============================
 # 主函数
-# =============================
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Qwen-VL 全量参数微调脚本')
@@ -596,9 +586,7 @@ def main():
         ],
     )
 
-    # =============================
     # 自动断点续训逻辑
-    # =============================
     # 1. 检查输出目录下是否存在 checkpoint-* 文件夹
     checkpoint_dirs = glob.glob(os.path.join(args.output_dir, "checkpoint-*"))
     resume_from_checkpoint = None
