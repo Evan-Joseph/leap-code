@@ -1,0 +1,232 @@
+{
+  "models": {
+    "gemini_2_5_flash_lite/small": {
+      "total_episodes": 225,
+      "parsed_episodes": 223,
+      "micro_parse_pct": 99.11,
+      "macro_parse_pct": 98.89,
+      "macro_raw": 35.3559,
+      "macro_norm": 35.3559,
+      "raw_neq_norm_episodes": 0,
+      "int_params": 387,
+      "str_params": 0,
+      "int_param_pct": 100.0,
+      "fs_mismatches": 0,
+      "dims": {
+        "M&T": {
+          "n": 45,
+          "parse_pct": 100.0,
+          "raw": 53.3333,
+          "norm": 53.3333
+        },
+        "Sem": {
+          "n": 45,
+          "parse_pct": 100.0,
+          "raw": 40.0,
+          "norm": 40.0
+        },
+        "Spa": {
+          "n": 40,
+          "parse_pct": 100.0,
+          "raw": 43.0,
+          "norm": 43.0
+        },
+        "Phy": {
+          "n": 30,
+          "parse_pct": 93.33,
+          "raw": 0.0,
+          "norm": 0.0
+        },
+        "Cpx": {
+          "n": 25,
+          "parse_pct": 100.0,
+          "raw": 30.3022,
+          "norm": 30.3022
+        },
+        "CS": {
+          "n": 40,
+          "parse_pct": 100.0,
+          "raw": 45.5,
+          "norm": 45.5
+        }
+      }
+    },
+    "gpt_4o_mini/small": {
+      "total_episodes": 225,
+      "parsed_episodes": 223,
+      "micro_parse_pct": 99.11,
+      "macro_parse_pct": 98.96,
+      "macro_raw": 38.1433,
+      "macro_norm": 38.1433,
+      "raw_neq_norm_episodes": 0,
+      "int_params": 479,
+      "str_params": 0,
+      "int_param_pct": 100.0,
+      "fs_mismatches": 0,
+      "dims": {
+        "M&T": {
+          "n": 45,
+          "parse_pct": 97.78,
+          "raw": 52.0,
+          "norm": 52.0
+        },
+        "Sem": {
+          "n": 45,
+          "parse_pct": 100.0,
+          "raw": 45.3333,
+          "norm": 45.3333
+        },
+        "Spa": {
+          "n": 40,
+          "parse_pct": 100.0,
+          "raw": 43.5,
+          "norm": 43.5
+        },
+        "Phy": {
+          "n": 30,
+          "parse_pct": 100.0,
+          "raw": 6.6667,
+          "norm": 6.6667
+        },
+        "Cpx": {
+          "n": 25,
+          "parse_pct": 96.0,
+          "raw": 33.36,
+          "norm": 33.36
+        },
+        "CS": {
+          "n": 40,
+          "parse_pct": 100.0,
+          "raw": 48.0,
+          "norm": 48.0
+        }
+      }
+    },
+    "gpt_5_2/high": {
+      "total_episodes": 135,
+      "parsed_episodes": 121,
+      "micro_parse_pct": 89.63,
+      "macro_parse_pct": 90.17,
+      "macro_raw": 39.3901,
+      "macro_norm": 39.3901,
+      "raw_neq_norm_episodes": 0,
+      "int_params": 222,
+      "str_params": 0,
+      "int_param_pct": 100.0,
+      "fs_mismatches": 0,
+      "dims": {
+        "M&T": {
+          "n": 27,
+          "parse_pct": 100.0,
+          "raw": 61.4815,
+          "norm": 61.4815
+        },
+        "Sem": {
+          "n": 27,
+          "parse_pct": 85.19,
+          "raw": 51.8519,
+          "norm": 51.8519
+        },
+        "Spa": {
+          "n": 24,
+          "parse_pct": 83.33,
+          "raw": 43.3333,
+          "norm": 43.3333
+        },
+        "Phy": {
+          "n": 18,
+          "parse_pct": 100.0,
+          "raw": 0.0,
+          "norm": 0.0
+        },
+        "Cpx": {
+          "n": 15,
+          "parse_pct": 93.33,
+          "raw": 33.0074,
+          "norm": 33.0074
+        },
+        "CS": {
+          "n": 24,
+          "parse_pct": 79.17,
+          "raw": 46.6667,
+          "norm": 46.6667
+        }
+      }
+    }
+  },
+  "jeniya_logs": {},
+  "protocol_note": "Closed-source zero_shot_e3s5 evaluated via run_vlm_evaluation.py with eval_vlm_en.txt",
+  "jeniya_logs_summary": {
+    "total_log_files": 45,
+    "files_with_retry_or_max_tokens_mention": 0,
+    "files_with_error_mention": 1,
+    "sample_files": {
+      "resumable_e3s5_20260305_191014/high__gemini-3.1-pro-preview__CommonSense.log": {
+        "lines": 51,
+        "cfg": [
+          "CMD: python3 -u <repo_root>/scripts/evaluation/run_vlm_evaluation.py --dimension CommonSense --model_path gemini-3.1-pro-preview --adapter_type jeniya --data_path dataset/vlm_evaluation_v1.0 --jeniya_disable_proxy --json_parse_mode legacy --jeniya_response_format none --max_tasks 10 --num_episodes 3 --save_interval 1 --output_dir <repo_root>/results/jeniya_api_official_e3s5_parallel/high",
+          "[Warn] Official VLMEvaluator unavailable, using lightweight fallback: No module named 'dm_control'",
+          "[Warn] VLABench package import fallback enabled: No module named 'dm_control'",
+          "============================================================"
+        ],
+        "retry_cnt": 0,
+        "err_cnt": 0
+      },
+      "resumable_e3s5_20260305_191014/high__gemini-3.1-pro-preview__Complex.log": {
+        "lines": 52,
+        "cfg": [
+          "CMD: python3 -u <repo_root>/scripts/evaluation/run_vlm_evaluation.py --dimension Complex --model_path gemini-3.1-pro-preview --adapter_type jeniya --data_path dataset/vlm_evaluation_v1.0 --jeniya_disable_proxy --json_parse_mode legacy --jeniya_response_format none --max_tasks 10 --num_episodes 3 --save_interval 1 --output_dir <repo_root>/results/jeniya_api_official_e3s5_parallel/high",
+          "[Warn] Official VLMEvaluator unavailable, using lightweight fallback: No module named 'dm_control'",
+          "[Warn] VLABench package import fallback enabled: No module named 'dm_control'",
+          "============================================================"
+        ],
+        "retry_cnt": 0,
+        "err_cnt": 0
+      },
+      "resumable_e3s5_20260305_191014/high__gemini-3.1-pro-preview__MandT.log": {
+        "lines": 49,
+        "cfg": [
+          "CMD: python3 -u <repo_root>/scripts/evaluation/run_vlm_evaluation.py --dimension M&T --model_path gemini-3.1-pro-preview --adapter_type jeniya --data_path dataset/vlm_evaluation_v1.0 --jeniya_disable_proxy --json_parse_mode legacy --jeniya_response_format none --max_tasks 10 --num_episodes 3 --save_interval 1 --output_dir <repo_root>/results/jeniya_api_official_e3s5_parallel/high",
+          "[Warn] Official VLMEvaluator unavailable, using lightweight fallback: No module named 'dm_control'",
+          "[Warn] VLABench package import fallback enabled: No module named 'dm_control'",
+          "============================================================"
+        ],
+        "retry_cnt": 0,
+        "err_cnt": 0
+      },
+      "resumable_e3s5_20260305_191014/high__gemini-3.1-pro-preview__PhysicsLaw.log": {
+        "lines": 50,
+        "cfg": [
+          "CMD: python3 -u <repo_root>/scripts/evaluation/run_vlm_evaluation.py --dimension PhysicsLaw --model_path gemini-3.1-pro-preview --adapter_type jeniya --data_path dataset/vlm_evaluation_v1.0 --jeniya_disable_proxy --json_parse_mode legacy --jeniya_response_format none --max_tasks 10 --num_episodes 3 --save_interval 1 --output_dir <repo_root>/results/jeniya_api_official_e3s5_parallel/high",
+          "[Warn] Official VLMEvaluator unavailable, using lightweight fallback: No module named 'dm_control'",
+          "[Warn] VLABench package import fallback enabled: No module named 'dm_control'",
+          "============================================================"
+        ],
+        "retry_cnt": 0,
+        "err_cnt": 0
+      },
+      "resumable_e3s5_20260305_191014/high__gemini-3.1-pro-preview__Semantic.log": {
+        "lines": 59,
+        "cfg": [
+          "CMD: python3 -u <repo_root>/scripts/evaluation/run_vlm_evaluation.py --dimension Semantic --model_path gemini-3.1-pro-preview --adapter_type jeniya --data_path dataset/vlm_evaluation_v1.0 --jeniya_disable_proxy --json_parse_mode legacy --jeniya_response_format none --max_tasks 10 --num_episodes 3 --save_interval 1 --output_dir <repo_root>/results/jeniya_api_official_e3s5_parallel/high",
+          "[Warn] Official VLMEvaluator unavailable, using lightweight fallback: No module named 'dm_control'",
+          "[Warn] VLABench package import fallback enabled: No module named 'dm_control'",
+          "============================================================"
+        ],
+        "retry_cnt": 0,
+        "err_cnt": 0
+      },
+      "resumable_e3s5_20260305_191014/high__gemini-3.1-pro-preview__Spatial.log": {
+        "lines": 56,
+        "cfg": [
+          "CMD: python3 -u <repo_root>/scripts/evaluation/run_vlm_evaluation.py --dimension Spatial --model_path gemini-3.1-pro-preview --adapter_type jeniya --data_path dataset/vlm_evaluation_v1.0 --jeniya_disable_proxy --json_parse_mode legacy --jeniya_response_format none --max_tasks 10 --num_episodes 3 --save_interval 1 --output_dir <repo_root>/results/jeniya_api_official_e3s5_parallel/high",
+          "[Warn] Official VLMEvaluator unavailable, using lightweight fallback: No module named 'dm_control'",
+          "[Warn] VLABench package import fallback enabled: No module named 'dm_control'",
+          "============================================================"
+        ],
+        "retry_cnt": 0,
+        "err_cnt": 0
+      }
+    }
+  }
+}

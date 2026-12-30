@@ -1,0 +1,83 @@
+{
+  "l2_dec_base_mt512_rp100": {
+    "n": 4500,
+    "eval_wall_sec": 1840.2,
+    "batch_amortized_ms_per_ep": 345.8,
+    "wall_ms_per_ep": 408.9,
+    "total_tokens": 544050,
+    "mean_tokens": 120.9,
+    "wall_tok_per_sec": 295.6
+  },
+  "l2_json_base_xgrammar_int_or_str": {
+    "n": 4500,
+    "eval_wall_sec": 1642.1,
+    "batch_amortized_ms_per_ep": 301.4,
+    "wall_ms_per_ep": 364.9,
+    "total_tokens": 417587,
+    "mean_tokens": 92.8,
+    "wall_tok_per_sec": 254.3
+  },
+  "l2_json_base_xgrammar_int": {
+    "n": 4500,
+    "eval_wall_sec": 1789.9,
+    "batch_amortized_ms_per_ep": 333.6,
+    "wall_ms_per_ep": 397.8,
+    "total_tokens": 408064,
+    "mean_tokens": 90.7,
+    "wall_tok_per_sec": 228.0
+  },
+  "l2_dec_sft5k_mt512_rp100": {
+    "n": 4500,
+    "eval_wall_sec": 1868.2,
+    "batch_amortized_ms_per_ep": 352.9,
+    "wall_ms_per_ep": 415.2,
+    "total_tokens": 522297,
+    "mean_tokens": 116.1,
+    "wall_tok_per_sec": 279.6
+  },
+  "l2_json_sft5k_xgrammar_int_or_str": {
+    "n": 4500,
+    "eval_wall_sec": 1738.5,
+    "batch_amortized_ms_per_ep": 322.9,
+    "wall_ms_per_ep": 386.3,
+    "total_tokens": 463552,
+    "mean_tokens": 103.0,
+    "wall_tok_per_sec": 266.6
+  },
+  "l2_json_sft5k_xgrammar_int": {
+    "n": 4500,
+    "eval_wall_sec": 1670.6,
+    "batch_amortized_ms_per_ep": 308.0,
+    "wall_ms_per_ep": 371.2,
+    "total_tokens": 458829,
+    "mean_tokens": 102.0,
+    "wall_tok_per_sec": 274.6
+  },
+  "lora_p0_r16_a32_attn_lr2e4_seed42_normal": {
+    "n": 4500,
+    "eval_wall_sec": 2768.4,
+    "batch_amortized_ms_per_ep": 550.7,
+    "wall_ms_per_ep": 615.2,
+    "total_tokens": 830601,
+    "mean_tokens": 184.6,
+    "wall_tok_per_sec": 300.0
+  },
+  "l2_json_lora_p0_xgrammar_int_or_str": {
+    "n": 4500,
+    "eval_wall_sec": 2178.5,
+    "batch_amortized_ms_per_ep": 420.9,
+    "wall_ms_per_ep": 484.1,
+    "total_tokens": 825651,
+    "mean_tokens": 183.5,
+    "wall_tok_per_sec": 379.0
+  },
+  "l2_json_lora_p0_xgrammar_int": {
+    "n": 4500,
+    "eval_wall_sec": 2147.2,
+    "batch_amortized_ms_per_ep": 415.0,
+    "wall_ms_per_ep": 477.2,
+    "total_tokens": 807019,
+    "mean_tokens": 179.3,
+    "wall_tok_per_sec": 375.8
+  }
+}

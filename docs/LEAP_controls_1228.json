@@ -1,0 +1,98 @@
+{
+  "split": "train_151230",
+  "total_records": 151230,
+  "messages_byte_identical_count": 151230,
+  "messages_byte_identical_pct": 100.0,
+  "original_step_style_counts": {
+    "paren": 151172,
+    "empty": 58
+  },
+  "step_count_distribution": {
+    "count": 151230,
+    "mean": 5.8888,
+    "median": 5.0,
+    "min": 0,
+    "max": 27
+  },
+  "word_count_stats": {
+    "orig_steps_raw_with_numbers": {
+      "count": 151230,
+      "mean": 79.2997,
+      "median": 69.0,
+      "min": 0,
+      "max": 427
+    },
+    "orig_steps_body_without_numbers": {
+      "count": 151230,
+      "mean": 73.4109,
+      "median": 64.0,
+      "min": 0,
+      "max": 400
+    },
+    "clean_control": {
+      "count": 151230,
+      "mean": 8.316,
+      "median": 8.0,
+      "min": 6,
+      "max": 20
+    },
+    "unnumbered_prose": {
+      "count": 151230,
+      "mean": 73.4109,
+      "median": 64.0,
+      "min": 0,
+      "max": 400
+    },
+    "shuffled_steps_raw_with_numbers": {
+      "count": 151230,
+      "mean": 79.2997,
+      "median": 69.0,
+      "min": 0,
+      "max": 427
+    },
+    "shuffled_steps_body_without_numbers": {
+      "count": 151230,
+      "mean": 73.4109,
+      "median": 64.0,
+      "min": 0,
+      "max": 400
+    }
+  },
+  "validation_checks": {
+    "total_anomalies": 0,
+    "anomaly_rate_pct": 0.0,
+    "clean_control_double_period_count": 0,
+    "unnumbered_prose_newline_count": 0,
+    "unnumbered_prose_residual_prefix_count": 0,
+    "unnumbered_prose_word_mismatch_count": 0,
+    "shuffled_multiset_mismatch_count": 0,
+    "shuffled_word_mismatch_count": 0,
+    "shuffled_identity_violation_count": 0,
+    "shuffle_status_counts": {
+      "shuffled_non_identity": 145986,
+      "single_step": 2765,
+      "all_identical_steps": 2421,
+      "empty": 58
+    },
+    "multi_step_total_records": 148407,
+    "multi_step_shufflable_distinct_records": 145986,
+    "shuffle_non_identity_rate_among_shufflable_pct": 100.0,
+    "shuffle_non_identity_rate_among_all_multistep_pct": 98.368675
+  },
+  "deterministic_sha256": {
+    "clean_control": "b6842483489691bec98e316d0cae60d9f79e8c8d7b2600c42ef645e406b0bc0e",
+    "unnumbered_prose": "8b80f15e9675bf89e7ba0241c54a9c7602cb57def49bfadfdd25f918000e983e",
+    "shuffled_steps": "ec9b1d552a43dac26081f196a43f1bd4556ac4a3224ff001e106a19ccf102dc9"
+  },
+  "written_files": {},
+  "anomaly_samples": [],
+  "train_sha256": "409e836ddb76cb60decd4f8ee7e3095ec5680c8eaba7fb60b8cc5e62d7d3760d",
+  "unique_image_paths": 151039,
+  "repeated_exact_lines": 191,
+  "unique_target_steps": 1003,
+  "unique_task_target_pairs": 1005,
+  "test_path_overlap": 0,
+  "test_task_target_pair_overlap": 0,
+  "test_rows_with_seen_prompt_task_name": 3329,
+  "physical_compare": "Pod B, 2026-12-28 14:42 CST, train and three SHA256 matched; Pod A not re-read"
+}
