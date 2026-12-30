@@ -14,11 +14,11 @@ Outputs:
   hallucination_redundancy, granularity, final_score.
 
 LLM API:
-- Defaults to OpenAI-compatible endpoint at https://api.openai.com/v1/chat/completions
+- Defaults to OpenAI-compatible endpoint at https://jeniya.top/v1/chat/completions
 - Configure via env:
-  - OPENAI_API_BASE (default: https://api.openai.com/v1)
-  - OPENAI_API_KEY
-  - OPENAI_MODEL    (default: gpt-4o-mini)
+  - JENIYA_API_BASE (default: https://jeniya.top/v1)
+  - JENIYA_API_KEY  (preferred) or OPENAI_API_KEY (fallback)
+  - JENIYA_MODEL    (default: gpt-4o-mini)
 
 Notes:
 - The input CSV is expected to have columns:
@@ -50,10 +50,10 @@ except Exception as e:  # pragma: no cover - helpful message if requests missing
 
 # ---------------------------- Config & Prompts ---------------------------- #
 
-DEFAULT_API_BASE = os.getenv("OPENAI_API_BASE", "https://api.openai.com/v1")
+DEFAULT_API_BASE = os.getenv("JENIYA_API_BASE", "https://jeniya.top/v1")
 DEFAULT_API_URL = DEFAULT_API_BASE.rstrip("/") + "/chat/completions"
-DEFAULT_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-API_KEY = os.getenv("OPENAI_API_KEY")
+DEFAULT_MODEL = os.getenv("JENIYA_MODEL", "gpt-4o-mini")
+API_KEY = os.getenv("JENIYA_API_KEY") or os.getenv("OPENAI_API_KEY")
 
 SYSTEM_PROMPT = (
     "You are an expert evaluator for Embodied AI and Robotic Task Planning. "
@@ -131,7 +131,19 @@ def find_latest_outputs_csv(dir_path: Path) -> Path:
         except Exception:
             continue
     if not candidates:
-        raise FileNotFoundError(f"No outputs CSV found in {dir_path}")
+        # Fallback: search recursively under workspace results/**/blind_10
+        workspace_root = Path(__file__).resolve().parents[2]
+        for p in (workspace_root / "results").glob("**/blind_10/blind10_outputs_*.csv"):
+            try:
+                ts = p.stem.split("blind10_outputs_")[-1]
+                time.strptime(ts, "%Y%m%d_%H%M%S")
+                candidates.append((ts, p))
+            except Exception:
+                continue
+    if not candidates:
+        raise FileNotFoundError(
+            f"No outputs CSV found in {dir_path} or {Path(__file__).resolve().parents[2] / 'results'}/**/blind_10"
+        )
     candidates.sort(key=lambda x: x[0], reverse=True)
     return candidates[0][1]
 
@@ -183,7 +195,7 @@ def extract_json_obj(s: str) -> Dict[str, Any]:
     try:
         return json.loads(s_strip)
     except Exception:
-        pass
+        import sys as _sys; print(f'[warn] ignored cleanup error in analyze_output_results.py', file=_sys.stderr)
     # Bracket matching to find first JSON object
     start = s_strip.find("{")
     end = s_strip.rfind("}")
@@ -476,7 +488,7 @@ def process_csv(
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="LLM-as-a-Judge evaluator for blind_10 outputs")
     parser.add_argument("--input-csv", type=str, default="", help="Path to blind10_outputs_*.csv; default: pick latest in results/blind_10/")
-    parser.add_argument("--api-base", type=str, default=DEFAULT_API_BASE, help="OpenAI-compatible API base (default: https://api.openai.com/v1)")
+    parser.add_argument("--api-base", type=str, default=DEFAULT_API_BASE, help="OpenAI-compatible API base (default: https://jeniya.top/v1)")
     parser.add_argument("--model", type=str, default=DEFAULT_MODEL, help="Model name (default: gpt-4o-mini)")
     parser.add_argument("--max-samples", type=int, default=None, help="Limit number of rows for a quick run")
     parser.add_argument("--only-models", type=str, default="", help="Comma-separated model_name filter (e.g., Baseline,checkpoint-200)")
@@ -492,7 +504,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     if not API_KEY:
-        print("ERROR: Missing API key. Set OPENAI_API_KEY in environment.", file=sys.stderr)
+        print("ERROR: Missing API key. Set JENIYA_API_KEY or OPENAI_API_KEY in environment.", file=sys.stderr)
         return 2
 
     if args.workspace_root:

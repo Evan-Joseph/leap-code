@@ -1,233 +1,110 @@
 #!/usr/bin/env python3
-"""
-智能下载VLABench数据集脚本
-- 自动检测API速率限制（429错误）
-- 遇到限流后休眠并重试
-- 支持断点续传
-- 显示下载进度
-"""
+"""Download the VLABench evaluation suite, resuming via the Hugging Face CLI."""
 
+import argparse
 import os
-import subprocess
-import time
-import re
-import sys
-from datetime import datetime
 from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+import time
 
-class VLABenchDownloader:
-    def __init__(
-        self,
-        repo_id="VLABench/vlm_evaluation_v1.0",
-        local_dir=None,
-        include_patterns=["M&T/**"],
-        max_workers=2,
-        initial_sleep=60,
-        max_sleep=600,
-        backoff_factor=2.0
-    ):
-        """
-        Args:
-            repo_id: HuggingFace仓库ID
-            local_dir: 本地保存目录
-            include_patterns: 要下载的文件模式列表
-            max_workers: 并发worker数
-            initial_sleep: 初始休眠时间（秒）
-            max_sleep: 最大休眠时间（秒）
-            backoff_factor: 退避因子（每次失败后休眠时间翻倍）
-        """
-        self.repo_id = repo_id
-        # 使用脚本文件位置的仓库根作为默认本地目录
-        if local_dir is None:
-            script_root = Path(__file__).resolve().parents[2]
-            self.local_dir = str(script_root / "dataset" / "vlm_evaluation_v1.0")
-        else:
-            self.local_dir = local_dir
-        self.include_patterns = include_patterns
-        self.max_workers = max_workers
-        self.initial_sleep = initial_sleep
-        self.max_sleep = max_sleep
-        self.backoff_factor = backoff_factor
-        
-        self.retry_count = 0
-        self.current_sleep = initial_sleep
-    
-    def build_command(self, dimension=None):
-        """构建huggingface-cli下载命令"""
-        cmd = [
-            "huggingface-cli", "download",
-            self.repo_id,
-            "--repo-type", "dataset",
-            "--local-dir", self.local_dir,
-            "--max-workers", str(self.max_workers),
-            "--resume-download"
-        ]
-        
-        if dimension:
-            cmd.extend(["--include", f"{dimension}/**"])
-        else:
-            # 添加所有include模式
-            for pattern in self.include_patterns:
-                cmd.extend(["--include", pattern])
-        
-        return cmd
-    
-    def log(self, message, level="INFO"):
-        """带时间戳的日志输出"""
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        prefix = {
-            "INFO": "ℹ️",
-            "SUCCESS": "[OK]",
-            "ERROR": "[ERROR]",
-            "WARN": "[WARN]",
-            "SLEEP": "[SLEEP]"
-        }.get(level, "ℹ️")
-        
-        print(f"[{timestamp}] {prefix} {message}", flush=True)
-    
-    def download_with_retry(self):
-        """执行下载，遇到限流自动重试"""
-        self.log(f"开始下载 {self.repo_id}")
-        self.log(f"保存目录: {self.local_dir}")
-        self.log(f"下载模式: {', '.join(self.include_patterns)}")
-        self.log(f"并发数: {self.max_workers}")
-        print("=" * 60)
-        
-        # 提取所有维度
-        dimensions = [p.split('/')[0] for p in self.include_patterns]
-        
-        for dim in dimensions:
-            self.log(f"正在处理维度: {dim} ...")
-            while True:
-                try:
-                    cmd = self.build_command(dimension=dim)
-                    self.log(f"执行命令: {' '.join(cmd)}")
-                    
-                    # 执行下载命令
-                    env = os.environ.copy()
-                    # 强制使用镜像站，不依赖外部环境变量
-                    env["HF_ENDPOINT"] = "https://hf-mirror.com"
-                    
-                    env["HF_HUB_DOWNLOAD_TIMEOUT"] = "60"  # 增加下载超时时间
-                    env["HF_HUB_ETAG_TIMEOUT"] = "60"      # 增加元数据获取超时时间
-                    env["HF_HUB_ENABLE_HF_TRANSFER"] = "1" # 启用 hf-transfer 加速
+DIMENSIONS = ("M&T", "CommenSence", "Complex", "PhysicsLaw", "Semantic", "Spatial")
+ALIASES = {"CommonSense": "CommenSence", "PhysicalLaw": "PhysicsLaw"}
+DEFAULT_DIR = Path(__file__).resolve().parents[2] / "dataset" / "vlm_evaluation_v1.0"
 
-                    # 禁用代理，防止干扰镜像站连接
-                    if "http_proxy" in env: del env["http_proxy"]
-                    if "https_proxy" in env: del env["https_proxy"]
-                    if "all_proxy" in env: del env["all_proxy"]
 
-                    process = subprocess.Popen(
-                        cmd,
-                        stdout=subprocess.PIPE,
-                        stderr=subprocess.STDOUT,
-                        text=True,
-                        bufsize=1,
-                        env=env
-                    )
-                    
-                    # 实时读取输出
-                    for line in process.stdout:
-                        print(line, end='', flush=True)
-                    
-                    process.wait()
-                    
-                    # 检查退出码
-                    if process.returncode == 0:
-                        # 额外检查：确保维度目录确实存在且非空
-                        dim_path = Path(self.local_dir) / dim
-                        if dim_path.exists() and any(dim_path.iterdir()):
-                            self.log(f"维度 {dim} 下载并验证成功！", "SUCCESS")
-                            break # 处理下一个维度
-                        else:
-                            self.log(f"警告: 维度目录 {dim} 不存在或为空，下载可能未真正完成，10秒后重试...", "WARN")
-                            time.sleep(10)
-                            continue
-                    
-                    # 无论什么报错，只要失败了就间隔10秒重试
-                    self.retry_count += 1
-                    self.log(f"维度 {dim} 下载进程异常退出 (退出码: {process.returncode})，第 {self.retry_count} 次尝试", "WARN")
-                    self.log(f"休眠 10 秒后自动重试...", "SLEEP")
-                    time.sleep(10)
-                    continue
-                    
-                except KeyboardInterrupt:
-                    self.log("用户中断下载", "WARN")
-                    return False
-                except Exception as e:
-                    self.retry_count += 1
-                    self.log(f"发生异常: {str(e)}，第 {self.retry_count} 次尝试", "ERROR")
-                    self.log(f"休眠 10 秒后自动重试...", "SLEEP")
-                    time.sleep(10)
-                    continue
-        
-        self.log("所有维度下载完成并验证成功！", "SUCCESS")
-        return True
+def ensure_common_sense_alias(local_dir):
+    target = local_dir / "CommenSence"
+    alias = local_dir / "CommonSense"
+    if not target.is_dir():
+        return
+    if alias.is_symlink():
+        if os.readlink(alias) == target.name:
+            return
+        alias.unlink()
+    if not alias.exists():
+        alias.symlink_to(target.name, target_is_directory=True)
+
+
+def verify_suite(local_dir):
+    counts = {
+        dim: sum(path.is_file() for path in
+                 (local_dir / dim).glob("*/example*/output/operation_sequence.json"))
+        for dim in DIMENSIONS
+    }
+    total = sum(counts.values())
+    print(f"VLABench {local_dir}: {total}/4500 episodes across {counts}", flush=True)
+    return total == 4500 and all(counts.values())
 
 
 def main():
-    import argparse
-    
-    parser = argparse.ArgumentParser(description="智能下载VLABench数据集（自动处理速率限制）")
-    parser.add_argument("--dimensions", nargs='+', 
-                        default=["M&T", "CommonSense", "Complex", "PhysicsLaw", "Semantic", "Spatial"], 
-                        help="要下载的评估维度")
-    parser.add_argument("--local-dir", default=None,
-                        help="本地保存目录 (默认: 仓库根下 dataset/vlm_evaluation_v1.0)")
-    parser.add_argument("--max-workers", type=int, default=2,
-                        help="并发worker数（默认2，避免过快触发限流）")
-    parser.add_argument("--initial-sleep", type=int, default=60,
-                        help="初始休眠时间（秒，默认60）")
-    parser.add_argument("--max-sleep", type=int, default=600,
-                        help="最大休眠时间（秒，默认600）")
-    
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dimensions", nargs="+", default=list(DIMENSIONS))
+    parser.add_argument("--local-dir", type=Path, default=DEFAULT_DIR)
+    parser.add_argument("--max-workers", type=int, default=2)
+    parser.add_argument("--initial-sleep", type=int, default=60)
+    parser.add_argument("--max-sleep", type=int, default=600)
+    endpoint = parser.add_mutually_exclusive_group()
+    endpoint.add_argument("--hf-endpoint", default=os.environ.get("HF_ENDPOINT") or "https://huggingface.co")
+    endpoint.add_argument("--mirror", action="store_true", help="Use https://hf-mirror.com")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="Print commands without downloading")
+    mode.add_argument("--verify-only", action="store_true", help="Verify all six dimensions and exactly 4500 episodes")
+    parser.add_argument("--ensure-alias", action="store_true", help="Create CommonSense alias after successful verification")
     args = parser.parse_args()
 
-    repo_root = Path(__file__).resolve().parents[2]
+    root = DEFAULT_DIR.parents[1]
+    local_dir = (root / args.local_dir.expanduser()).absolute()
+    if args.verify_only:
+        if not verify_suite(local_dir):
+            return 1
+        if args.ensure_alias:
+            ensure_common_sense_alias(local_dir)
+        return 0
 
-    def _abs(path):
-        if path is None:
-            return None
-        p = Path(path)
-        if p.is_absolute():
-            return str(p)
-        return str((repo_root / p).resolve())
+    mapped_dims = [ALIASES.get(dim, dim) for dim in args.dimensions]
+    dims = list(dict.fromkeys(mapped_dims))
+    if invalid := set(dims).difference(DIMENSIONS):
+        parser.error(f"Unknown dimensions: {', '.join(sorted(invalid))}")
+    if args.max_workers < 1 or min(args.initial_sleep, args.max_sleep) < 0:
+        parser.error("Expected positive max-workers and non-negative retry delays")
 
-    if args.local_dir is None:
-        args.local_dir = str((repo_root / "dataset" / "vlm_evaluation_v1.0").resolve())
-    else:
-        args.local_dir = _abs(args.local_dir)
-    
-    alias_map = {"CommenSence": "CommonSense", "PhysicalLaw": "PhysicsLaw"}
-    args.dimensions = [alias_map.get(dim, dim) for dim in args.dimensions]
+    cli = shutil.which("hf") or shutil.which("huggingface-cli")
+    if cli is None and not args.dry_run:
+        parser.error("Neither hf nor huggingface-cli is installed; install huggingface_hub first.")
+    hf_endpoint = "https://hf-mirror.com" if args.mirror else args.hf_endpoint
+    env = dict(os.environ, HF_ENDPOINT=hf_endpoint)
+    env.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "60")
+    env.setdefault("HF_HUB_ETAG_TIMEOUT", "60")
+    print("Dimensions: " + ", ".join(dims), flush=True)
+    for given, actual in zip(args.dimensions, mapped_dims):
+        if given != actual:
+            print(f"Alias: {given} -> {actual}", flush=True)
 
-    # 构建include模式
-    include_patterns = [f"{dim}/**" for dim in args.dimensions]
-    
-    # 创建下载器
-    downloader = VLABenchDownloader(
-    local_dir=args.local_dir,
-        include_patterns=include_patterns,
-        max_workers=args.max_workers,
-        initial_sleep=args.initial_sleep,
-        max_sleep=args.max_sleep,
-        backoff_factor=2.0
-    )
-    
-    # 执行下载
-    success = downloader.download_with_retry()
-    
-    if success:
-        print("\n" + "=" * 60)
-        print("[OK] Dataset download completed.")
-        print("=" * 60)
-        sys.exit(0)
-    else:
-        print("\n" + "=" * 60)
-        print("[ERROR] Dataset download failed. Check the log above.")
-        print("=" * 60)
-        sys.exit(1)
+    for dim in dims:
+        cmd = [
+            cli or "hf", "download", "VLABench/vlm_evaluation_v1.0",
+            "--repo-type", "dataset", "--local-dir", str(local_dir),
+            "--max-workers", str(args.max_workers), "--include", f"{dim}/**",
+        ]
+        print(f"HF_ENDPOINT={shlex.quote(hf_endpoint)} {shlex.join(cmd)}", flush=True)
+        if args.dry_run:
+            continue
+        for attempt in (1, 2):
+            status = subprocess.run(cmd, env=env, check=False).returncode
+            if status == 0 and any((local_dir / dim).glob("*/example*/output/operation_sequence.json")):
+                break
+            print(f"{dim}: attempt {attempt} failed (CLI exit {status}, or no episodes found)", file=sys.stderr)
+            if status < 0 or attempt == 2:
+                return 1
+            time.sleep(min(args.initial_sleep, args.max_sleep))
+
+    if not args.dry_run:
+        ensure_common_sense_alias(local_dir)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
