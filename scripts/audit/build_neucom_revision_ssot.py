@@ -358,6 +358,19 @@ def main() -> int:
         ci = obj["stratified_cluster_macro"]["ci95"]
         return ci_tex(ci[0], ci[1])
 
+    _row_39 = fmt_hist_row("Base", r"\texttt{Qwen3-VL-2B} (Zero-Shot Base)", "2.2B")
+    _row_40 = fmt_hist_row("LoRA 5k", r"$+$ Steps ($\mathcal{T}_{\mathrm{steps}}$) + LoRA (5k)", "2.2B", "highlightblue")
+    _row_41 = fmt_hist_row("Full SFT 5k", r"$+$ Steps ($\mathcal{T}_{\mathrm{steps}}$) + Full SFT (5k)", "2.2B", "highlightgreen")
+    _row_42 = fmt_hist_row("InternVL3-1B", r"\texttt{InternVL3-1B}~\cite{InternVL3} (Base)", "1.0B")
+    _row_43 = fmt_hist_row("InternVL3 LoRA 5.5k", r"$+$ Steps ($\mathcal{T}_{\mathrm{steps}}$) + LoRA (5.5k)$^\ddagger$", "1.0B")
+    _row_44 = fmt_hist_row("Qwen2-VL-2B-Instruct", r"\texttt{Qwen2-VL-2B-Instruct}~\cite{Qwen2VL}", "2.2B")
+    _row_45 = fmt_hist_row("InternVL2.5-2B", r"\texttt{InternVL2.5-2B}~\cite{InternVL25}", "2.0B")
+    _row_46 = fmt_hist_row("Qwen2.5-VL-3B-Instruct", r"\texttt{Qwen2.5-VL-3B-Instruct}~\cite{Qwen25VL}", "3.8B")
+    _row_47 = fmt_hist_row("MiniCPM-V-2.6", r"\texttt{MiniCPM-V-2.6}~\cite{MiniCPMV}", "8.1B")
+    _row_48 = fmt_hist_row("Qwen3-VL-4B-Instruct", r"\texttt{Qwen3-VL-4B-Instruct}~\cite{Qwen3-VL}", "4.4B")
+    _row_49 = fmt_hist_row("Gemini-2.5-Flash-Lite", r"\texttt{Gemini-2.5-Flash-Lite}$^\dagger$ ($n=225$)", "API")
+    _row_50 = fmt_hist_row("GPT-4o-mini", r"\texttt{GPT-4o-mini}$^\dagger$ ($n=225$)", "API")
+    _row_51 = fmt_hist_row("GPT-5.2-high", r"\texttt{GPT-5.2-high}$^\dagger$ ($n=135$)", "API")
     tab_main = rf"""\begin{{table}}[pos=htbp]
 \centering
 \caption{{Reference HuggingFace-engine benchmark matrix across Tier~1 same-backbone models ($N=4{{,}}500$), Tier~2 sub-2B cross-family models, Tier~3 open-source scale references ($N=4{{,}}500$), and Tier~4 proprietary API subsets ($n=225$ or $135$, with $100\%$ integer entity IDs so $\psi_{{\mathrm{{raw}}}} \equiv \psi_{{\mathrm{{norm}}}}$). Deltas use unrounded raw means, with 6-dimension stratified 45-task clustered 95\% CIs in brackets. $^\dagger$Stratified subset. $^\ddagger$Summary-only archive without raw JSON (Parse\% and $\psi_{{\mathrm{{norm}}}}$ omitted). On the stratified $n=225$ historical subset, Full SFT reaches $29.43$ $\psi_{{\mathrm{{raw}}}}$ ($39.27$ $\psi_{{\mathrm{{norm}}}}$) vs.\ Base $25.05$ ($34.66$) and summary-archived Control $24.26$ $\psi_{{\mathrm{{raw}}}}$. Full $N=4{{,}}500$ 3-seed paired controls on unified \texttt{{vLLM~0.11.0}} appear in Table~\ref{{tab:controlled_multiseed}} across seeds 42--44.}}
@@ -370,9 +383,9 @@ def main() -> int:
 \textbf{{Model / Supervision Variant}} & \textbf{{Size}} & \thdr[r]{{M\&T\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(900)}}}} & \thdr[r]{{Sem\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(900)}}}} & \thdr[r]{{Spa\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(800)}}}} & \thdr[r]{{Phy\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(600)}}}} & \thdr[r]{{Cpx\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(500)}}}} & \thdr[r]{{CS\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(800)}}}} & \thdr[r]{{Macro $\psi_{{\mathrm{{raw}}}}$\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(6-Dim)}}}} & \thdr[r]{{Micro\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont($\psi_{{\mathrm{{raw}}}}$)}}}} & \thdr[r]{{Parse\%\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Micro)}}}} & \thdr[r]{{Macro $\psi_{{\mathrm{{norm}}}}$\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Post hoc)}}}} \\
 \midrule
 \multicolumn{{12}}{{l}}{{\textbf{{\textit{{Tier 1: Reference HF-Engine Primary Study on \texttt{{Qwen3-VL-2B-Instruct}} ($T_{{\max}}=512$, Greedy $\tau=0$)}}}}}} \\
-{fmt_hist_row("Base", r"\texttt{Qwen3-VL-2B} (Zero-Shot Base)", "2.2B")}
-{fmt_hist_row("LoRA 5k", r"$+$ Steps ($\mathcal{T}_{\mathrm{steps}}$) + LoRA (5k)", "2.2B", "highlightblue")}
-{fmt_hist_row("Full SFT 5k", r"$+$ Steps ($\mathcal{T}_{\mathrm{steps}}$) + Full SFT (5k)", "2.2B", "highlightgreen")}
+{_row_39}
+{_row_40}
+{_row_41}
 \midrule
 \multicolumn{{12}}{{l}}{{\textbf{{\textit{{45-Task Clustered Bootstrap Paired Differences ($B=100{{,}}000$ Resamples over 45 Tasks, $N=4{{,}}500$)}}}}}} \\
 $\Delta(\text{{Full SFT 5k}} - \text{{Base}})$ & --- & $+3.36$ & $+2.60$ & $+0.52$ & $+6.27$ & $+5.39$ & $+1.57$ & $+3.29${ci_str(tc_raw)} & $+3.00$ & $+2.84$ & $+3.23${ci_str(tc_norm_sb)} \\
@@ -380,20 +393,20 @@ $\Delta(\text{{LoRA 5k}} - \text{{Base}})$ & --- & $+3.58$ & $+0.84$ & $-0.40$ &
 $\Delta(\text{{Full SFT 5k}} - \text{{LoRA 5k}})$ & --- & $-0.22$ & $+1.76$ & $+0.92$ & $+0.67$ & $+0.65$ & $-2.83$ & $+0.16${ci_str(tc_raw_sl)} & $+0.13$ & $+9.89$ & $+5.33${ci_str(tc_norm_sl)} \\
 \midrule
 \multicolumn{{12}}{{l}}{{\textbf{{\textit{{Tier 2: Cross-Family Sub-2B Observation (\texttt{{InternVL3-1B}}, $N=4{{,}}500$)}}}}}} \\
-{fmt_hist_row("InternVL3-1B", r"\texttt{InternVL3-1B}~\cite{InternVL3} (Base)", "1.0B")}
-{fmt_hist_row("InternVL3 LoRA 5.5k", r"$+$ Steps ($\mathcal{T}_{\mathrm{steps}}$) + LoRA (5.5k)$^\ddagger$", "1.0B")}
+{_row_42}
+{_row_43}
 \midrule
 \multicolumn{{12}}{{l}}{{\textbf{{\textit{{Tier 3: Open-Source Cross-Scale Zero-Shot References ($N=4{{,}}500$)}}}}}} \\
-{fmt_hist_row("Qwen2-VL-2B-Instruct", r"\texttt{Qwen2-VL-2B-Instruct}~\cite{Qwen2VL}", "2.2B")}
-{fmt_hist_row("InternVL2.5-2B", r"\texttt{InternVL2.5-2B}~\cite{InternVL25}", "2.0B")}
-{fmt_hist_row("Qwen2.5-VL-3B-Instruct", r"\texttt{Qwen2.5-VL-3B-Instruct}~\cite{Qwen25VL}", "3.8B")}
-{fmt_hist_row("MiniCPM-V-2.6", r"\texttt{MiniCPM-V-2.6}~\cite{MiniCPMV}", "8.1B")}
-{fmt_hist_row("Qwen3-VL-4B-Instruct", r"\texttt{Qwen3-VL-4B-Instruct}~\cite{Qwen3-VL}", "4.4B")}
+{_row_44}
+{_row_45}
+{_row_46}
+{_row_47}
+{_row_48}
 \midrule
 \multicolumn{{12}}{{l}}{{\textbf{{\textit{{Tier 4: Proprietary Commercial API References (Stratified Subsets, $100\%$ Int Params, $\psi_{{\mathrm{{raw}}}}\equiv\psi_{{\mathrm{{norm}}}}$)}}}}}} \\
-{fmt_hist_row("Gemini-2.5-Flash-Lite", r"\texttt{Gemini-2.5-Flash-Lite}$^\dagger$ ($n=225$)", "API")}
-{fmt_hist_row("GPT-4o-mini", r"\texttt{GPT-4o-mini}$^\dagger$ ($n=225$)", "API")}
-{fmt_hist_row("GPT-5.2-high", r"\texttt{GPT-5.2-high}$^\dagger$ ($n=135$)", "API")}
+{_row_49}
+{_row_50}
+{_row_51}
 \bottomrule
 \end{{tabularx}}
 \end{{table}}
@@ -433,6 +446,28 @@ $\Delta(\text{{Full SFT 5k}} - \text{{LoRA 5k}})$ & --- & $-0.22$ & $+1.76$ & $+
             f"{s2m(float(sk['delta']))} / {s2m(float(en['delta']))} \\\\"
         )
 
+    _row_17 = vrow(r"Clean Control ($\mathcal{T}_{\mathrm{ctrl}}$, 8w med.)", "full_sft_clean_control_seed42", "42")
+    _row_18 = vrow(r"Clean Control ($\mathcal{T}_{\mathrm{ctrl}}$, 8w med.)", "full_sft_clean_control_seed43", "43")
+    _row_19 = vrow(r"Clean Control ($\mathcal{T}_{\mathrm{ctrl}}$, 8w med.)", "full_sft_clean_control_seed44", "44")
+    _row_20 = gsum(r"Clean Control (3-Seed Mean $\pm$ SD)", "clean_control", "rowgray")
+    _row_21 = vrow(r"Unnumbered Prose ($\mathcal{T}_{\mathrm{prose}}$, 64w med.)", "full_sft_unnumbered_prose_seed42", "42")
+    _row_22 = vrow(r"Shuffled Steps ($\mathcal{T}_{\mathrm{shuf}}$, 69w med.)", "full_sft_shuffled_steps_seed42", "42")
+    _row_23 = vrow(r"Full SFT Steps ($\mathcal{T}_{\mathrm{steps}}$, 69w med.)", "full_sft_steps_seed42", "42")
+    _row_24 = vrow(r"Full SFT Steps ($\mathcal{T}_{\mathrm{steps}}$, 69w med.)", "full_sft_steps_seed43", "43")
+    _row_25 = vrow(r"Full SFT Steps ($\mathcal{T}_{\mathrm{steps}}$, 69w med.)", "full_sft_steps_seed44", "44")
+    _row_26 = gsum(r"Full SFT Steps (3-Seed Mean $\pm$ SD)", "full_sft", "highlightgreen")
+    _row_27 = vrow(r"LoRA $r=16, \alpha=32$ (Attn, lr $2\times10^{-4}$)", "lora_p0_r16_a32_attn_lr2e4_seed42_normal", "42")
+    _row_28 = vrow(r"LoRA $r=16, \alpha=32$ (Attn, lr $2\times10^{-4}$)", "lora_p0_r16_a32_attn_lr2e4_seed43_normal", "43")
+    _row_29 = vrow(r"LoRA $r=16, \alpha=32$ (Attn, lr $2\times10^{-4}$)", "lora_p0_r16_a32_attn_lr2e4_seed44_normal", "44")
+    _row_30 = gsum(r"LoRA $r=16$ (3-Seed Mean $\pm$ SD)", "lora_r16", "highlightblue")
+    _row_31 = vrow(r"LoRA $r=64, \alpha=128$ (+MLP, lr $1\times10^{-4}$)", "lora_r64_a128_attn_mlp_lr1e4_seed42_normal", "42")
+    _row_32 = vrow(r"LoRA $r=64, \alpha=128$ (+MLP, lr $2\times10^{-4}$)", "lora_r64_a128_attn_mlp_lr2e4_seed42_normal", "42")
+    _row_33 = vrow(r"LoRA $r=64, \alpha=128$ (+MLP, lr $2\times10^{-4}$)", "lora_r64_a128_attn_mlp_lr2e4_seed43_normal", "43")
+    _row_34 = vrow(r"LoRA $r=64, \alpha=128$ (+MLP, lr $2\times10^{-4}$)", "lora_r64_a128_attn_mlp_lr2e4_seed44_normal", "44")
+    _row_35 = gsum(r"LoRA $r=64$ lr $2\times10^{-4}$ (Descriptive 3-Seed)", "lora_r64_2e4", "rowgray")
+    _row_36 = vrow(r"LoRA $r=128, \alpha=256$ (+MLP, lr $2\times10^{-4}$)", "lora_r128_a256_attn_mlp_lr2e4_seed42_normal", "42")
+    _row_37 = prow(r"Unnum.\ Prose $-$ Num.\ Steps", "prose-steps_s42", "s42")
+    _row_38 = prow(r"Num.\ Steps $-$ Shuffled Steps", "steps-shuffle_s42", "s42")
     tab_ctrl = rf"""\begin{{table}}[pos=htbp]
 \centering
 \caption{{Full-benchmark ($N=4{{,}}500$) controlled target factorization, 3-seed stability, and LoRA configuration sensitivity on the unified \texttt{{vLLM~0.11.0}} stack ($T_{{\max}}=512$, greedy $\tau=0$, $\mathrm{{rp}}=1.0$). All runs share the 151,230-sample source split and 5,000-step cutoff (full-parameter RTX~5090 runs used cosine horizon 8,402; LoRA RTX~4090 runs used horizon 7,000). Panel~A lists macro/micro Parse\%, $\psi_{{\mathrm{{raw}}}}$, post hoc $\psi_{{\mathrm{{norm}}}}$, integer parameter share, and failed (at-cap) counts (3-seed mean $\pm$ SD). Panel~B reports 45-task clustered paired bootstrap 95\% CIs and decomposes macro $\Delta\psi_{{\mathrm{{norm}}}}$ (Eq.~(3) via Eq.~(8)) into jointly (\textbf{{Both}}) vs.\ unilaterally (\textbf{{One}}) parseable contributions and skill/entity shifts across all episodes.\looseness=-1}}
@@ -449,30 +484,30 @@ $\Delta(\text{{Full SFT 5k}} - \text{{LoRA 5k}})$ & --- & $-0.22$ & $+1.76$ & $+
 Same-engine anchor: Reference Base & --- & {f2(rec_m('l2_dec_base_mt512_rp100')['macro_parse'])}\% & {f2(rec_m('l2_dec_base_mt512_rp100')['micro_parse'])}\% & {f2(rec_m('l2_dec_base_mt512_rp100')['macro_raw'])} & {f2(rec_m('l2_dec_base_mt512_rp100')['macro_norm'])} & {f2(rec_m('l2_dec_base_mt512_rp100')['int_pct'])}\% & {rec_m('l2_dec_base_mt512_rp100')['failed']} ({rec_m('l2_dec_base_mt512_rp100')['failed_at_cap']}) \\
 Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_rp100')['macro_parse'])}\% & {f2(rec_m('l2_dec_sft5k_mt512_rp100')['micro_parse'])}\% & {f2(rec_m('l2_dec_sft5k_mt512_rp100')['macro_raw'])} & {f2(rec_m('l2_dec_sft5k_mt512_rp100')['macro_norm'])} & {f2(rec_m('l2_dec_sft5k_mt512_rp100')['int_pct'])}\% & {rec_m('l2_dec_sft5k_mt512_rp100')['failed']} ({rec_m('l2_dec_sft5k_mt512_rp100')['failed_at_cap']}) \\
 \midrule
-{vrow(r"Clean Control ($\mathcal{T}_{\mathrm{ctrl}}$, 8w med.)", "full_sft_clean_control_seed42", "42")}
-{vrow(r"Clean Control ($\mathcal{T}_{\mathrm{ctrl}}$, 8w med.)", "full_sft_clean_control_seed43", "43")}
-{vrow(r"Clean Control ($\mathcal{T}_{\mathrm{ctrl}}$, 8w med.)", "full_sft_clean_control_seed44", "44")}
-{gsum(r"Clean Control (3-Seed Mean $\pm$ SD)", "clean_control", "rowgray")}
+{_row_17}
+{_row_18}
+{_row_19}
+{_row_20}
 \addlinespace[1.5pt]
-{vrow(r"Unnumbered Prose ($\mathcal{T}_{\mathrm{prose}}$, 64w med.)", "full_sft_unnumbered_prose_seed42", "42")}
-{vrow(r"Shuffled Steps ($\mathcal{T}_{\mathrm{shuf}}$, 69w med.)", "full_sft_shuffled_steps_seed42", "42")}
+{_row_21}
+{_row_22}
 \addlinespace[1.5pt]
-{vrow(r"Full SFT Steps ($\mathcal{T}_{\mathrm{steps}}$, 69w med.)", "full_sft_steps_seed42", "42")}
-{vrow(r"Full SFT Steps ($\mathcal{T}_{\mathrm{steps}}$, 69w med.)", "full_sft_steps_seed43", "43")}
-{vrow(r"Full SFT Steps ($\mathcal{T}_{\mathrm{steps}}$, 69w med.)", "full_sft_steps_seed44", "44")}
-{gsum(r"Full SFT Steps (3-Seed Mean $\pm$ SD)", "full_sft", "highlightgreen")}
+{_row_23}
+{_row_24}
+{_row_25}
+{_row_26}
 \midrule
-{vrow(r"LoRA $r=16, \alpha=32$ (Attn, lr $2\times10^{-4}$)", "lora_p0_r16_a32_attn_lr2e4_seed42_normal", "42")}
-{vrow(r"LoRA $r=16, \alpha=32$ (Attn, lr $2\times10^{-4}$)", "lora_p0_r16_a32_attn_lr2e4_seed43_normal", "43")}
-{vrow(r"LoRA $r=16, \alpha=32$ (Attn, lr $2\times10^{-4}$)", "lora_p0_r16_a32_attn_lr2e4_seed44_normal", "44")}
-{gsum(r"LoRA $r=16$ (3-Seed Mean $\pm$ SD)", "lora_r16", "highlightblue")}
+{_row_27}
+{_row_28}
+{_row_29}
+{_row_30}
 \addlinespace[1.5pt]
-{vrow(r"LoRA $r=64, \alpha=128$ (+MLP, lr $1\times10^{-4}$)", "lora_r64_a128_attn_mlp_lr1e4_seed42_normal", "42")}
-{vrow(r"LoRA $r=64, \alpha=128$ (+MLP, lr $2\times10^{-4}$)", "lora_r64_a128_attn_mlp_lr2e4_seed42_normal", "42")}
-{vrow(r"LoRA $r=64, \alpha=128$ (+MLP, lr $2\times10^{-4}$)", "lora_r64_a128_attn_mlp_lr2e4_seed43_normal", "43")}
-{vrow(r"LoRA $r=64, \alpha=128$ (+MLP, lr $2\times10^{-4}$)", "lora_r64_a128_attn_mlp_lr2e4_seed44_normal", "44")}
-{gsum(r"LoRA $r=64$ lr $2\times10^{-4}$ (Descriptive 3-Seed)", "lora_r64_2e4", "rowgray")}
-{vrow(r"LoRA $r=128, \alpha=256$ (+MLP, lr $2\times10^{-4}$)", "lora_r128_a256_attn_mlp_lr2e4_seed42_normal", "42")}
+{_row_31}
+{_row_32}
+{_row_33}
+{_row_34}
+{_row_35}
+{_row_36}
 \bottomrule
 \end{{tabularx}}
 
@@ -487,8 +522,8 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
 \midrule
 {prow(r"Full SFT $-$ Clean Control", "SFT-Control", "3")}
 {prow(r"Full SFT $-$ LoRA $r=16$", "SFT-r16", "3")}
-{prow(r"Unnum.\ Prose $-$ Num.\ Steps", "prose-steps_s42", "s42")}
-{prow(r"Num.\ Steps $-$ Shuffled Steps", "steps-shuffle_s42", "s42")}
+{_row_37}
+{_row_38}
 {prow(r"Anchor: Full SFT 5k $-$ Base", "SFTanchor-Base", "s42")}
 {prow(r"LoRA $r=64$ $-$ SFT (seed 42)", "r64-SFT_s42", "s42")}
 {prow(r"LoRA $r=64$ $-$ SFT (seed 43)", "r64-SFT_s43", "s43")}
@@ -552,6 +587,15 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
             f"{s_i} & {f2(v['Raw_cond'])} & {f2(v['Gap'])} & {f2(ent_raw)} & {f2(ent_nrm)} & {f2(v['Macro_norm'])} \\\\"
         )
 
+    _row_08 = contract_row(r"\texttt{Qwen3-VL-2B} (Base)", b_run, pc["Baseline"])
+    _row_09 = contract_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (5k)", l5_run, pc["LoRA5000"], "highlightblue")
+    _row_10 = contract_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (6k)", l6_run, None)
+    _row_11 = contract_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (7k)", l7_run, None)
+    _row_12 = contract_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + Full SFT (5k)", s_run, pc["FullSFT5000"], "highlightgreen")
+    _row_13 = contract_b_row(r"Base ($\psi_{\mathrm{norm}}$)", b_run)
+    _row_14 = contract_b_row(r"LoRA 5k ($\psi_{\mathrm{norm}}$)", l5_run, "highlightblue")
+    _row_15 = contract_b_row(r"LoRA 7k ($\psi_{\mathrm{norm}}$)", l7_run)
+    _row_16 = contract_b_row(r"Full SFT 5k ($\psi_{\mathrm{norm}}$)", s_run, "highlightgreen", bold_macro=True)
     tab_contract = rf"""\begin{{table}}[pos=htbp]
 \centering
 \caption{{Two-stage symbolic contract diagnostic matrix across all $N=4{{,}}500$ HuggingFace-engine \texttt{{VLABench}} episodes for \texttt{{Qwen3-VL-2B-Instruct}}. \textbf{{Panel~A}} audits Stage~1 strict vs.\ relaxed JSON list extraction ($\mathcal{{V}}_{{\mathrm{{strict}}}}$ vs.\ $\mathcal{{V}}_{{\mathrm{{relaxed}}}}$, pooled micro Parse\%, including $3$ Base and $1$ Full SFT empty-array outputs; $0.00\%$ relaxed recovery across these five \texttt{{Qwen3-VL-2B}} configurations), syntactic failure causes, and Stage~2 entity serialization (strings vs.\ integers, $\psi_{{\mathrm{{raw}}}}$ vs.\ post hoc $\psi_{{\mathrm{{norm}}}}$, Eq.~\ref{{eq:psi_norm}}). \textbf{{Panel~B}} reports per-dimension and sub-metric $\psi_{{\mathrm{{norm}}}}$ scores across all six benchmark reasoning dimensions.}}
@@ -565,11 +609,11 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
 \cmidrule(lr){{2-6}} \cmidrule(lr){{7-12}}
 \textbf{{Model Variant (Panel A)}} & \thdr[r]{{Strict\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Micro)}}}} & \thdr[r]{{Relaxed\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Micro)}}}} & \thdr[r]{{NoArr\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Prose)}}}} & \thdr[r]{{Trunc\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Uncl.)}}}} & \thdr[r]{{Malf\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Synt.)}}}} & \thdr[c]{{Str/Int\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Param\%)}}}} & \thdr[r]{{Cond.\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont($\bar{{S}}^{{\mathrm{{raw}}}}$)}}}} & \thdr[r]{{Gap\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont($\Delta_{{\mathrm{{parse}}}}$)}}}} & \thdr[r]{{Ent$^{{(\mathrm{{raw}})}}$\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Official)}}}} & \thdr[r]{{Ent$^{{(\mathrm{{norm}})}}$\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont(Post hoc)}}}} & \thdr[r]{{Macro\\{{\fontsize{{5.6}}{{6.4}}\selectfont\normalfont($\psi_{{\mathrm{{norm}}}}$)}}}} \\
 \midrule
-{contract_row(r"\texttt{Qwen3-VL-2B} (Base)", b_run, pc["Baseline"])}
-{contract_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (5k)", l5_run, pc["LoRA5000"], "highlightblue")}
-{contract_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (6k)", l6_run, None)}
-{contract_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (7k)", l7_run, None)}
-{contract_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + Full SFT (5k)", s_run, pc["FullSFT5000"], "highlightgreen")}
+{_row_08}
+{_row_09}
+{_row_10}
+{_row_11}
+{_row_12}
 \bottomrule
 \end{{tabularx}}
 
@@ -581,10 +625,10 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
 \midrule
 \textbf{{Model Variant}} & \textbf{{M\&T}} & \textbf{{Sem}} & \textbf{{Spa}} & \textbf{{Phy}} & \textbf{{Cpx}} & \textbf{{CS}} & \textbf{{Skill}} & \textbf{{Ent}} & \textbf{{Joint}} & \textbf{{Exact}} & \textbf{{Macro}} \\
 \midrule
-{contract_b_row(r"Base ($\psi_{\mathrm{norm}}$)", b_run)}
-{contract_b_row(r"LoRA 5k ($\psi_{\mathrm{norm}}$)", l5_run, "highlightblue")}
-{contract_b_row(r"LoRA 7k ($\psi_{\mathrm{norm}}$)", l7_run)}
-{contract_b_row(r"Full SFT 5k ($\psi_{\mathrm{norm}}$)", s_run, "highlightgreen", bold_macro=True)}
+{_row_13}
+{_row_14}
+{_row_15}
+{_row_16}
 \bottomrule
 \end{{tabularx}}
 \end{{table}}
@@ -677,6 +721,8 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
             f"{s2m(float(en['delta']))}{ci_tex(float(en['lo95']), float(en['hi95']))} \\\\"
         )
 
+    _row_06 = did_line(r"\textbf{DiD (Text)}: $(\text{SFT}-\text{SFT}_{\text{txt}}) - (\text{Base}-\text{Base}_{\text{txt}})$", "interaction_text_only")
+    _row_07 = did_line(r"\textbf{DiD (Mask)}: $(\text{SFT}-\text{SFT}_{\text{mask}}) - (\text{Base}-\text{Base}_{\text{mask}})$", "interaction_mask_objects")
     tab_vis = rf"""\begin{{table}}[pos=htbp]
 \centering
 \caption{{Visual dependence and object-region masking ablation ($N=4{{,}}500$, unified \texttt{{vLLM}} engine). Removing images cuts $\psi_{{\mathrm{{norm}}}}$ by $10.87$--$14.03$ points (entity matching by $\sim 25$ points), and masking foreground objects cuts $\psi_{{\mathrm{{norm}}}}$ by $6.05$--$6.40$ points. Quality and entity difference-in-differences (DiD) 95\% CIs cross zero, whereas $\text{{Parse DiD}} = +6.84$~pp ($[2.27, 11.52]$) confirms that Full SFT stabilizes syntactic output under multi-view visual input across all 4,500 episodes.\looseness=-1}}
@@ -700,11 +746,11 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
 \midrule
 {did_line("Base: Full $-$ Text-only", "Base-text_only")}
 {did_line("Full SFT 5k: Full $-$ Text-only", "SFT-text_only")}
-{did_line(r"\textbf{DiD (Text)}: $(\text{SFT}-\text{SFT}_{\text{txt}}) - (\text{Base}-\text{Base}_{\text{txt}})$", "interaction_text_only")}
+{_row_06}
 \midrule
 {did_line("Base: Full $-$ Object-masked", "Base-mask_objects")}
 {did_line("Full SFT 5k: Full $-$ Object-masked", "SFT-mask_objects")}
-{did_line(r"\textbf{DiD (Mask)}: $(\text{SFT}-\text{SFT}_{\text{mask}}) - (\text{Base}-\text{Base}_{\text{mask}})$", "interaction_mask_objects")}
+{_row_07}
 \bottomrule
 \end{{tabularx}}
 \end{{table}}
@@ -748,6 +794,11 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
             f"{n_dr:.2f}\\% / {fn_dr:.2f}\\% & {n_cr:.2f}\\% / {fn_cr:.2f}\\% \\\\"
         )
 
+    _row_01 = m3_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (5k)", "LoRA5000", "highlightblue")
+    _row_02 = m3_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + Full SFT (5k)", "FullSFT5000", "highlightgreen")
+    _row_03 = m4_row(r"\texttt{Qwen3-VL-2B} (Base)", "Baseline")
+    _row_04 = m4_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (5k)", "LoRA5000", "highlightblue")
+    _row_05 = m4_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + Full SFT (5k)", "FullSFT5000", "highlightgreen")
     tab_err = rf"""\begin{{table}}[pos=htbp]
 \centering
 \caption{{Mutually exclusive primary error taxonomy ($N=4{{,}}500$; \texttt{{Order}} primary count is 0 under the hierarchical gate), non-mutually-exclusive semantic error episode hits under $\psi_{{\mathrm{{norm}}}}$ (\textbf{{SkOm}}: \texttt{{SkillOmission}}, \textbf{{EnOm}}: \texttt{{EntityOmission}}, \textbf{{SkSb}}: \texttt{{SkillSubstitution}}, \textbf{{EnSb}}: \texttt{{EntitySubstitution}}, \textbf{{StHl}}: \texttt{{StepHallucination}}, \textbf{{OrdI}}: \texttt{{OrderInversion}}), and open-loop terminal perturbation sensitivity across valid parsed episodes (\textbf{{Valid $n$}}; differs from Table~\ref{{tab:contract_audit}} by 3 Base and 1 SFT empty-list episodes), reporting 6-dim macro \textbf{{Rel.\ Drop\% / Frac.\ Decr.\%}} under official $\psi_{{\mathrm{{raw}}}}$ and post hoc $\psi_{{\mathrm{{norm}}}}$.\looseness=-1}}
@@ -762,8 +813,8 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
 \textbf{{Model Variant}} & \textbf{{Format}} & \textbf{{Missing}} & \textbf{{Halluc.}} & \textbf{{Feasib.}} & \textbf{{Clean}} & \textbf{{SkOm}} & \textbf{{EnOm}} & \textbf{{SkSb}} & \textbf{{EnSb}} & \textbf{{StHl}} & \textbf{{OrdI}} \\
 \midrule
 {m3_row(r"Base (Zero-Shot)", "Baseline")}
-{m3_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (5k)", "LoRA5000", "highlightblue")}
-{m3_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + Full SFT (5k)", "FullSFT5000", "highlightgreen")}
+{_row_01}
+{_row_02}
 \bottomrule
 \end{{tabularx}}
 
@@ -774,9 +825,9 @@ Same-engine anchor: Reference Full SFT 5k & 42 & {f2(rec_m('l2_dec_sft5k_mt512_r
 \toprule
 \textbf{{Terminal Perturbation (Rel.\ Drop\% / Frac.\ Decr.\%)}} & \textbf{{Valid $n$}} & \thdr[c]{{Drop Last\\($\psi_{{\mathrm{{raw}}}}$)}} & \thdr[c]{{Corrupt Tgt\\($\psi_{{\mathrm{{raw}}}}$)}} & \thdr[c]{{Drop Last\\($\psi_{{\mathrm{{norm}}}}$)}} & \thdr[c]{{Corrupt Tgt\\($\psi_{{\mathrm{{norm}}}}$)}} \\
 \midrule
-{m4_row(r"\texttt{Qwen3-VL-2B} (Base)", "Baseline")}
-{m4_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + LoRA (5k)", "LoRA5000", "highlightblue")}
-{m4_row(r"$+$ $\mathcal{T}_{\mathrm{steps}}$ + Full SFT (5k)", "FullSFT5000", "highlightgreen")}
+{_row_03}
+{_row_04}
+{_row_05}
 \bottomrule
 \end{{tabularx}}
 \end{{table}}
