@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "LEAP: Structured Supervision Targets as a Procedural Interface for Reliable Parser-Gated Plan Generation in Compact Vision-Language Models"
+message: "If you use this codebase, frozen evaluation tables, or two-stage contract audit scripts in your research, please cite this work."
+type: software
+authors:
+  - family-names: "Gao"
+    given-names: "Shenzhou"
+    orcid: "https://orcid.org/0009-0005-4019-0114"
+    affiliation: "College of Computer Science and Technology, Qingdao University"
+  - family-names: "Zhang"
+    given-names: "Peijian"
+    orcid: "https://orcid.org/0009-0003-1468-1417"
+    affiliation: "College of Computer Science and Technology, Qingdao University"
+repository-code: "https://github.com/Evan-Joseph/leap-code"
+url: "https://github.com/Evan-Joseph/leap-code"
+license: MIT
+keywords:
+  - vision-language models
+  - embodied task planning
+  - supervision target design
+  - symbolic parser contract
+  - parameter-efficient fine-tuning
+  - VLABench
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Gao"
+      given-names: "Shenzhou"
+      orcid: "https://orcid.org/0009-0005-4019-0114"
+    - family-names: "Zhang"
+      given-names: "Peijian"
+      orcid: "https://orcid.org/0009-0003-1468-1417"
+  title: "Structured Supervision Targets as a Procedural Interface for Reliable Parser-Gated Plan Generation in Compact Vision-Language Models"
+  journal: "Neurocomputing"
+  year: 2026
+  notes: "Under revision"

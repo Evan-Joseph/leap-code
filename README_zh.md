@@ -1,222 +1,68 @@
-# LEAP：面向紧凑型视觉语言模型任务规划的结构化监督目标
+# LEAP：面向紧凑视觉语言模型任务规划的结构化监督目标
 
 <p align="center">
   <a href="README.md">English</a> | <b>简体中文</b>
 </p>
 
 <p align="center">
-  <a href="https://huggingface.co/EvanSirius/leap-ckpts"><img src="https://img.shields.io/badge/HuggingFace-Checkpoints-blue" alt="Checkpoints"></a>
-  <a href="https://huggingface.co/datasets/EvanSirius/leap-agibot-processed"><img src="https://img.shields.io/badge/Dataset-Processed%20Splits-green" alt="Processed Dataset"></a>
+  <a href="https://github.com/Evan-Joseph/leap-code/actions/workflows/ci.yml"><img src="https://github.com/Evan-Joseph/leap-code/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://huggingface.co/datasets/EvanSirius/LOVE-Agibot-Beta"><img src="https://img.shields.io/badge/Dataset-LOVE--Agibot--Beta-teal" alt="Source Keyframes"></a>
-  <a href="https://github.com/OpenMOSS/VLABench"><img src="https://img.shields.io/badge/Benchmark-VLABench-orange" alt="VLABench"></a>
+  <a href="https://huggingface.co/datasets/EvanSirius/leap-agibot-processed"><img src="https://img.shields.io/badge/Dataset-Processed%20Splits-green" alt="Processed Dataset"></a>
+  <a href="https://huggingface.co/EvanSirius/leap-ckpts"><img src="https://img.shields.io/badge/HuggingFace-Checkpoints-blue" alt="Checkpoints"></a>
+  <a href="https://github.com/OpenMOSS/VLABench/issues/95"><img src="https://img.shields.io/badge/Upstream%20Audit-VLABench%2395-orange" alt="VLABench #95"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-gray" alt="MIT License"></a>
 </p>
 
-本仓库为论文 **Structured Supervision Targets as a Procedural Interface for Reliable Parser-Gated Plan Generation in Compact Vision-Language Models** 的 PyTorch 训练、LoRA 秩消融、VLABench 评测与两阶段符号契约审计代码。
-
-实验基于 `Qwen3-VL-2B-Instruct`，在来自 AgiBot-Beta 的 `151,230` 条首帧操作样本（`184` 项任务）上微调，并在未见过的 `VLABench` 六大推理维度共 `4,500` 个评测实例（`45` 项任务）上进行零样本评测。
+论文 **Structured Supervision Targets as a Procedural Interface for Reliable Parser-Gated Plan Generation in Compact Vision-Language Models**（*Neurocomputing* 审稿返修中；青岛大学计算机科学技术学院 高神舟、张培俭\*）官方训练、因子化对照数据构建、LoRA 配置扫描、`vLLM`/`XGrammar` 评测、视觉遮挡消融、端侧硬件基准与两阶段符号契约审计代码库。
 
 <p align="center">
-  <img src="assets/leap_framework.png" width="96%" alt="LEAP 监督对比设置与两阶段符号契约审计流程" />
+  <img src="assets/leap_framework.png" width="98%" alt="LEAP 程序接口与两阶段符号执行契约总览">
 </p>
 
-## 主要实验发现
+本仓库在 `LOVE-Agibot-Beta` 的 `151,230` 条单帧操作样本（`184` 个任务，中位数 `5` 步 / `69` 词）上微调 `Qwen3-VL-2B-Instruct`，并在 `VLABench` 全量 `4,500` 条实例（`45` 个任务、`6` 个推理维度；官方评测器 `OpenMOSS/VLABench` commit [`f8b6300`](https://github.com/OpenMOSS/VLABench/commit/f8b63000bf919b86500b0fad7e69b33e46825602)）上开展零样本开环符号规划评测。
 
-- **监督目标结构决定跨域迁移效果**：保持首帧头部相机输入（`head_color`）、提示词、仅响应区间损失掩码与 5,000 步优化配置不变，有序步骤监督将 VLABench 六维宏平均分从基座模型的 `25.10` 提升至 `28.38`（Full SFT，`+3.29`，10,000 次配对 Bootstrap 95% CI `[2.88, 3.68]`，`p < 0.0001`）与 `28.22`（LoRA `r=16`，`+3.13`，95% CI `[2.50, 3.76]`，`p < 0.0001`）。采用相同图像与指令对训练的同域任务重述对照组，在 `n=225` 分层评测子集上宏平均为 `24.26`（较基座 `-0.84`；微平均 `25.15`，低于基座 `25.98`）。
-- **Stage 1 语法门禁审计**：在全部 `4,500` 个实例上放宽 Markdown 代码围栏与括号提取，额外恢复数为 `0 / 4,500`。Full SFT（5k）严格 JSON 解析存活率达到 `96.00%`，自然语言拒答由 `102` 例降至 `9` 例（下降 `91.2%`）；基座模型为 `93.16%`，LoRA（5k）降至 `86.11%`，主要失败源于 `625` 例达到 512 token 上限的重复循环截断。
-- **Stage 2 实体类型归一化审计**：VLABench 提示词要求输出带引号的字符串实体编号（如 `"2"`），评测真值存储的则是无引号整型（`2`），严格类型比对会误伤按提示词格式输出的模型。统一实体编号类型后，Full SFT（5k）宏平均分由 `28.38` 升至 `38.90`（`+10.52`，技能序列匹配率 `70.68%`），在六个维度上均高于基座模型（`35.66`）与 LoRA 5k（`33.58`）。
+---
 
-## 运行环境与显存参考
+## 核心实测结论（严格分栈隔离，严禁跨引擎直减）
 
-- **软件栈**：Linux、Python 3.10、PyTorch 2.6.0（CUDA 12.1）、`transformers==4.57.0`、`peft==0.13.0`（完整依赖见 [`qwen-ft-env.yml`](qwen-ft-env.yml)）。
-- **显存需求（NVIDIA GPU，BF16 + SDPA）**：
-  - 推理与 VLABench 评测（`Qwen3-VL-2B`）：约 8 GB 显存。
-  - LoRA 消融（`r=8..64`）：约 16-24 GB 显存。
-  - 全参微调（`per_device_batch_size=6`、梯度累积 `6`、有效批大小 `36`）：单卡约 40-48 GB 显存（显存更小时可调低单卡批大小并增大累积步数）。
+全部评测均并列汇报官方未归一化分数（`psi_raw`，`utils.py` 实际满分 `80.0`）、**事后**实体类型归一化分数（`psi_norm`，字符串与整型错配已上报 [`OpenMOSS/VLABench#95`](https://github.com/OpenMOSS/VLABench/issues/95)）及解析存活率（`Parse%`）。
 
-## 快速推理
+### 1. 统一 `vLLM 0.11.0` 受控实验（40 组全量 × 4,500 例 = 180,000 条预测）
 
-直接从 HuggingFace 加载 `checkpoint-5000` 全参微调权重：
+冻结可核查表位于 [`docs/LEAP_1228_final/`](docs/LEAP_1228_final/)（包含 40 组全量汇总、30 组配对对比、1,350 行未舍入 45 任务明细、归一化敏感性与 `XGrammar` 延迟日志）：
 
-```python
-import torch
-from PIL import Image
-from transformers import AutoModelForImageTextToText, AutoProcessor
+<p align="center">
+  <img src="assets/controlled_results.png" width="95%" alt="受控目标拆因、三种子稳定性与高秩 LoRA 方差">
+</p>
 
-model_id = "EvanSirius/leap-ckpts"
-processor = AutoProcessor.from_pretrained("Qwen/Qwen3-VL-2B-Instruct")
-model = AutoModelForImageTextToText.from_pretrained(
-    model_id,
-    subfolder="checkpoint-5000",
-    torch_dtype=torch.bfloat16,
-    device_map="auto",
-).eval()
+- **Full SFT 步骤监督（3 种子 42/43/44）**：宏 `Parse 96.32±0.57%`、`psi_raw 28.69±0.40`、`psi_norm 38.11±0.95`，全部三个种子均稳胜同栈全量 4,500 例 **Clean Control**（`86.37±0.18%` / `23.99±0.12` / `34.57±0.18`），45 任务聚类配对差 `Parse +9.95 pp`、`psi_raw +4.70`、`psi_norm +3.54 [0.83, 6.32]`。
+- **解析重叠与子指标拆解**：SFT 相对 Control 的 `+3.54` 净增益中，单边可解析贡献 `+3.82`、双通可解析贡献 `-0.28`；无序多重集技能召回提升 `+9.06 [4.50, 13.61]`、实体匹配变化 `-0.21 [-3.51, 3.42]`，表明多随机种子收益主要由解析门禁存活与无序技能召回驱动，未检出显著实体接地增益。
+- **内容/编号/顺序拆因（s42）**：无编号有序散文（`95.50% / 31.51 / 39.63`）略高于编号步骤（`37.84`，差值 `+1.79 [0.50, 3.11]`），打乱步骤使解析率骤降 `-12.49 pp [7.76, 17.13]` 至 `83.77%`（`norm 36.44`，与有序步骤差区间 `[-2.48, 5.08]` 跨零），说明显式编号并非必需，而相对 8 词重述对照仍保留内容与长度耦合。
+- **LoRA 配置敏感性与跨种子高方差**：`r=16` 三种子 `32.49±4.14`；扩至 `r=64 attn+MLP (lr=2e-4)` 在 `s42` 达 `39.87`，但 `s43` 降至 `35.20`、`s44` 崩塌至 `9.67`（`2,927/4,500` 未解析，仅 `55` 例触顶；三种子 `28.24±16.26`）；单种子 `r=128` 跌至 `2.44%` Parse / `0.53`（`4,385` 例失败中仅 `12` 例触顶，与源格式散文覆写一致）。
+- **解耦解码、XGrammar 与视觉消融**：扩大 `T_max` 至 `1,024` 无法挽救 LoRA `r=16`（`-0.01`），`rp=1.15` 在三模型上均损伤实体匹配；相同 `XGrammar` 约束下，Full SFT 仍领先 Base `+3.46`（`int_or_str`）与 `+3.17`（`strict_int`），受约束管线同时降低 Full SFT 批摊生成延迟（`352.9 -> 322.9 / 308.0 ms/ep`）。撤图与前景遮挡证实强视觉依赖（降幅 `10.87–14.03` 与 `6.05–6.40`），质量与实体 DiD 区间跨零，而 **`Parse DiD = +6.84 pp [2.27, 11.52]`** 体现多视角输入下的句法韧性。
 
-image = Image.open("scene_initial_frame.png").convert("RGB")
-messages = [
-    {
-        "role": "user",
-        "content": [
-            {"type": "image", "image": image},
-            {"type": "text", "text": "Task: Clean the microwave and range hood. List the ordered manipulation steps."},
-        ],
-    }
-]
-text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-inputs = processor(text=[text], images=[image], return_tensors="pt").to(model.device)
-with torch.no_grad():
-    out_ids = model.generate(**inputs, max_new_tokens=512, do_sample=False)
-print(processor.batch_decode(out_ids[:, inputs.input_ids.shape[1]:], skip_special_tokens=True)[0])
-```
+### 2. 参考 HF 引擎主审计（`N = 4,500`）与端侧基准
 
-## 安装与目录结构
+- **两阶段契约审计**：在 5 组参考 HF `Qwen3-VL-2B` 配置上，宽松解析恢复 **`0/2,173` 失败例（`0.00%`）**；Full SFT 5k（`96.00%` 微 Parse / `28.38` raw / **`38.89`** post hoc norm）显著领先 Base（`35.66`）与 LoRA 5k（`33.56`，`51.2%` 整数漂移）。
+- **硬件部署基准（[`docs/LEAP_edge_1228.csv`](docs/LEAP_edge_1228.csv)）**：RTX 4090（18 组 × 60 例，BF16/INT8/INT4，未合并 LoRA 引入 **`59.1%–84.5%` BF16 延迟开销**）与 Apple M1 Pro 16 GB（MPS FP16 × 18 例，Full SFT 5k 降延迟 `18.8%`：`46.19s -> 37.53s`，解析率 `83.3% -> 100.0%`）。
 
-### 1. 克隆仓库并安装环境
+---
+
+## 一键核验与复现命令
 
 ```bash
 git clone --recursive https://github.com/Evan-Joseph/leap-code.git
 cd leap-code
-
-# 若克隆时未带 --recursive：
-git submodule update --init --recursive
-
-conda env create -f qwen-ft-env.yml
-conda activate qwen-ft-env
 ```
 
-### 2. 下载基座模型、训练数据与评测集
-
-```bash
-# 基座模型：Qwen3-VL-2B-Instruct -> models/Qwen3-VL-2B-Instruct/
-bash scripts/download/download_model.sh
-
-# 预处理监督划分（151,230 训练集 / 16,812 测试集）-> data/
-hf download EvanSirius/leap-agibot-processed --repo-type dataset --local-dir data/
-cat data/images.tar.gz.part* | tar -xzvf - -C data/
-
-# VLABench 评测数据 -> dataset/vlm_evaluation_v1.0/
-python scripts/download/download_vlabench_with_retry.py
-python scripts/utils/verify_dataset.py
-```
-
-### 3. 目录说明
-
-默认路径定义位于 [`configs/config.py`](configs/config.py)：
-
-```text
-leap-code/
-├── assets/                   # README 引用图件
-├── configs/config.py         # 公共路径与评测配置
-├── data/                     # train_151230.jsonl、test_16812.jsonl 与解压图像
-├── dataset/vlm_evaluation_v1.0/  # VLABench 六维度评测场景
-├── models/Qwen3-VL-2B-Instruct/  # 基座模型权重
-├── output/                   # 全参微调检查点（checkpoint-200 .. checkpoint-7000）
-├── results/                  # 评测输出与审计结果
-├── scripts/
-│   ├── download/             # 模型与 VLABench 下载脚本
-│   ├── training/             # 全参微调入口脚本
-│   ├── ablation/             # LoRA 秩消融脚本与说明
-│   ├── evaluation/           # VLABench 评测、裁判打分与绘图脚本
-│   ├── audit/                # Stage 1 语法与 Stage 2 类型归一化审计脚本
-│   ├── shell/                # 多模型批量评测启动脚本
-│   └── utils/                # 数据清洗与完整性校验
-├── VLABench/                 # 官方 VLABench 子模块
-├── eval.sh                   # scripts/shell/ 统一入口
-└── qwen-ft-env.yml           # Conda 环境文件
-```
-
-## 训练、评测与契约审计
-
-### 全参微调（Full SFT）
-
-```bash
-bash scripts/training/run-training.sh
-# 若直接按论文 5,000 步预算停止：
-bash scripts/training/run-training.sh --max-steps 5000
-```
-
-默认读取 `data/train_151230.jsonl` 与 `models/Qwen3-VL-2B-Instruct`，训练 `2` 轮，使用 BF16 与 SDPA 注意力、余弦学习率调度（峰值 `1.5e-5`、`800` 步预热）及有效批大小 `36`（`6x6` 梯度累积），每 200 步保存一次权重至 `output/`。
-
-### LoRA 秩消融
-
-```bash
-# 默认 standard 预设（r=16, alpha=32）
-bash scripts/ablation/run-lora-training.sh
-
-# 可选预设：light (r=8)、standard (r=16)、full (r=32)、aggressive (r=64)
-bash scripts/ablation/run-lora-training.sh --preset full
-
-# 批量运行 light / standard / full 预设消融
-bash scripts/ablation/run-ablation-experiments.sh
-```
-
-更多参数与 LoRA 评测命令见 [`scripts/ablation/README.md`](scripts/ablation/README.md)。
-
-### VLABench 评测与两阶段契约审计
-
-```bash
-# 可选：直接下载已发布的 checkpoint-5000 复现评测
-hf download EvanSirius/leap-ckpts --include "checkpoint-5000/*" --local-dir output/
-
-# 1. 六维度贪婪解码零样本评测
-python scripts/evaluation/run_vlm_evaluation.py \
-    --checkpoint output/checkpoint-5000 \
-    --dimension all
-
-# 2. Stage 1 语法门禁审计（读取 results/ 下已保存评测输出）
-python scripts/audit/audit_parser_sensitivity.py
-
-# 3. Stage 2 实体类型归一化审计（读取 results/ 下已保存评测输出）
-python scripts/audit/audit_stage2_entity_contract.py
-```
-
-## VLABench 主要结果
-
-### 官方严格解析评分（10,000 次配对 Bootstrap 95% 置信区间）
-
-| 训练配置 | M&T | Semantic | Spatial | PhysicalLaw | Complex | CommonSense | 宏平均 | 95% Bootstrap CI |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Qwen3-VL-2B`（基座） | 29.60 | 25.89 | 31.10 | 24.00 | 14.28 | 25.70 | 25.10 | `[24.71, 25.48]` |
-| 同域任务重述对照（`n=225`） | 28.89 | 24.89 | 30.00 | 26.67 | 11.13 | 24.00 | 24.26 | —（微平均 25.15） |
-| 有序步骤 + LoRA（`r=16`, 5k） | **33.18** | 26.73 | 30.70 | 29.60 | 19.02 | **30.10** | 28.22 | `[27.67, 28.77]` |
-| **有序步骤 + Full SFT（5k）** | 32.96 | **28.49** | **31.62** | **30.27** | **19.67** | 27.27 | **28.38** | **`[28.01, 28.75]`** |
-
-### 两阶段符号契约审计（`N = 4,500`）
-
-| 模型变体 | 解析存活率 | 官方宏平均 | 归一化宏平均 | 变化量 | M&T | Sem. | Spa. | Phy. | Cpx. | CS | 技能匹配 | 实体匹配 | 联合步匹配 | 精确匹配 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Qwen3-VL-2B`（基座） | 93.16% | 25.10 | 35.66 | **+10.56** | 45.33 | 40.13 | 39.92 | 24.00 | 24.62 | 39.92 | 62.52% | **26.62%** | 18.13% | 4.33% |
-| 有序步骤 + LoRA（5k） | 86.11% | 28.22 | 33.58 | +5.36 | 42.18 | 32.60 | 36.85 | 29.60 | 23.47 | 36.65 | 60.12% | 23.78% | 18.31% | 2.41% |
-| 有序步骤 + LoRA（7k） | 88.80% | **29.16** | 34.80 | +5.64 | 42.16 | 33.89 | 36.77 | **31.40** | 26.27 | 38.30 | 62.24% | 24.75% | 18.91% | 2.49% |
-| 有序步骤 + Full SFT（7k） | **96.42%** | 28.37 | 38.84 | +10.47 | 46.91 | 40.84 | 40.90 | 30.80 | **32.89** | 40.67 | 70.58% | 26.49% | **22.35%** | **6.71%** |
-| **有序步骤 + Full SFT（5k）** | 96.00% | 28.38 | **38.90** | +10.52 | **47.09** | **41.51** | **40.95** | 30.33 | 32.49 | **41.02** | **70.68%** | 26.54% | 22.05% | 6.60% |
-
-<p align="center">
-  <img src="assets/visual_execution.png" width="94%" alt="Base、LoRA 5k 与 Full SFT 5k 在 VLABench 上的定性轨迹对比" />
-</p>
-
-## 开源资源
-
-| 资源 | 链接 | 内容 |
+| 核验目标 | 单条命令 | 预期产出与环境 |
 | :--- | :--- | :--- |
-| Full SFT 权重 | [EvanSirius/leap-ckpts](https://huggingface.co/EvanSirius/leap-ckpts) | 35 个 Qwen3-VL-2B 检查点（`checkpoint-200` 至 `checkpoint-7000`） |
-| 预处理监督数据 | [EvanSirius/leap-agibot-processed](https://huggingface.co/datasets/EvanSirius/leap-agibot-processed) | `train_151230.jsonl`、`test_16812.jsonl`、`all_168042.jsonl` 与首帧分卷 |
-| 原始关键帧语料 | [EvanSirius/LOVE-Agibot-Beta](https://huggingface.co/datasets/EvanSirius/LOVE-Agibot-Beta) | 434 个按任务分卷的 AgiBot-Beta 关键帧压缩包 |
-| 评测基准 | [OpenMOSS/VLABench](https://github.com/OpenMOSS/VLABench) | 六维度具身规划评测框架（Git Submodule） |
-| 基座模型 | [Qwen/Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) | 2B 视觉语言基座权重 |
+| **代码仓卫生门禁**（零硬编码路径 / 零静默 `except: pass`） | `make hygiene-check` | 退出 `0`（~1 秒，CPU） |
+| **冻结 40 组、45 任务、端侧与 XGrammar 数据一致性校验** | `make verify-frozen-data` | 校验 40 运行 / 30 对比 / 1,350 任务行 / 20 端侧配置（~1 秒，CPU） |
+| **评测器 4 核心文件 SHA-256 与最小 `psi_raw -> psi_norm` 实例验真** | `make verify-r3-3` | 验真 commit `f8b6300` 哈希与 3 条实例（~1 秒，CPU，需 `VLABench` 子模块） |
+| **对照数据集构建确定性校验（`--dry-run`）** | `python3 scripts/data/build_neucom_control_datasets.py --dry-run` | 校验 4 通道统计与 SHA-256（~10 秒，CPU，需本地训练切分） |
+| **40 组全量本地复算与 45 任务聚类 Bootstrap** | `python3 scripts/audit/leap_paired_1228.py --final` | 容差 `<1e-6` 复算 180,000 例（~90 秒，CPU，需原始预测归档） |
 
-## 引用
+## 适用边界与许可
 
-```bibtex
-@article{gao2026structured,
-  title={Structured Supervision Targets as a Procedural Interface for Reliable Parser-Gated Plan Generation in Compact Vision-Language Models},
-  author={Shenzhou Gao and Peijian Zhang},
-  year={2026}
-}
-```
-
-如在实验中使用 VLABench 或 Qwen3-VL，请同时引用 [VLABench (arXiv:2412.18194)](https://arxiv.org/abs/2412.18194) 与 [Qwen3-VL (arXiv:2511.21631)](https://arxiv.org/abs/2511.21631)。
-
-## 开源协议
-
-本仓库代码基于 [MIT License](LICENSE) 开源；权重与数据集协议以对应 HuggingFace 页面说明为准。
+全部指标衡量 `VLABench` 上的**开环符号计划生成**，不可折算为闭环物理机器人执行成功率；跨基准虽有 `0/45` 精确任务名重合，仍共享 `8/8` 动作原语与 `75.0%` 活跃物体概念；跨家族 `InternVL3-1B + LoRA` 负迁移（`12.52 -> 6.03`）仅作为所测模型实证观察，不外推为通用 2B 参数阈值。本项目采用 [MIT License](LICENSE)，引用元数据见 [`CITATION.cff`](CITATION.cff)。

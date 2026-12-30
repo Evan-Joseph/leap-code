@@ -1,0 +1,30 @@
+name: Repository Hygiene & Reproducibility CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check repository hygiene (no hardcoded paths or silent except-pass)
+        run: make hygiene-check PYTHON=python3
+
+      - name: Verify frozen 40-run vLLM, 45-task, edge, and XGrammar artifacts
+        run: make verify-frozen-data PYTHON=python3
+
+      - name: Syntax-check tracked Python scripts
+        run: |
+          python3 -m py_compile $(git ls-files '*.py')
+          echo "All tracked Python modules compiled cleanly."
